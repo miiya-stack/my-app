@@ -146,6 +146,25 @@
   footer{background:var(--key);color:#cfc6bc;text-align:center;padding:40px 20px;font-size:13px}
   footer b{color:#fff;font-family:"Zen Maru Gothic";font-size:16px;display:block;margin-bottom:6px;letter-spacing:.06em}
 
+
+  /* 水彩ひまわりの背景装飾 */
+  .hero,section{position:relative;overflow:hidden}
+  .hero>.wrap,section>.wrap,.keys{position:relative;z-index:1}
+  .deco{position:absolute;z-index:0;pointer-events:none;user-select:none;opacity:.55}
+  .deco-hero-l{left:-70px;bottom:40px;width:260px;opacity:.5}
+  .deco-hero-r{right:-60px;top:-30px;width:250px;opacity:.35;transform:rotate(12deg)}
+  .deco-about{right:-50px;bottom:-60px;width:220px;transform:scaleX(-1)}
+  .deco-course{left:-60px;top:120px;width:200px;opacity:.45}
+  .deco-faq{right:-40px;bottom:-40px;width:300px;opacity:.5;transform:scaleX(-1)}
+  .deco-contact-l{left:-30px;bottom:-30px;width:320px;opacity:.6}
+  .deco-contact-r{right:-40px;bottom:-40px;width:200px;opacity:.5;transform:scaleX(-1)}
+  @media (max-width:860px){
+    .deco{opacity:.3}
+    .deco-hero-l,.deco-course,.deco-hero-r{display:none}
+    .deco-about,.deco-contact-r{width:150px}
+    .deco-faq,.deco-contact-l{width:200px}
+  }
+
   .fade{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
   .fade.in{opacity:1;transform:none}
 
@@ -188,6 +207,8 @@
 <main id="top">
   <!-- HERO -->
   <div class="hero">
+    <img class="deco deco-hero-l" src="images/sunflower-3.svg" alt="" aria-hidden="true">
+    <img class="deco deco-hero-r" src="images/sunflower-1.svg" alt="" aria-hidden="true">
     <div class="wrap hero-grid">
       <div class="fade">
         <p class="eyebrow">Sunflower Piano &amp; Rythmique</p>
@@ -207,6 +228,7 @@
 
   <!-- ABOUT -->
   <section id="about">
+    <img class="deco deco-about" src="images/sunflower-1.svg" alt="" aria-hidden="true">
     <div class="wrap">
       <div class="sec-head fade"><span class="en">About</span><h2>教室について</h2></div>
       <div class="grid-3">
@@ -240,6 +262,7 @@
 
   <!-- COURSE -->
   <section id="course">
+    <img class="deco deco-course" src="images/sunflower-1.svg" alt="" aria-hidden="true">
     <div class="wrap">
       <div class="sec-head fade"><span class="en">Course &amp; Fee</span><h2>コース・料金</h2></div>
       <div class="grid-3 course" style="margin-bottom:48px">
@@ -284,6 +307,7 @@
 
   <!-- FAQ -->
   <section id="faq" class="alt">
+    <img class="deco deco-faq" src="images/sunflower-3.svg" alt="" aria-hidden="true">
     <div class="wrap" style="max-width:820px">
       <div class="sec-head fade"><span class="en">Q &amp; A</span><h2>よくある質問</h2></div>
       <details class="fade"><summary>リトミックとは何ですか？</summary><p>スイスの音楽教育家ダルクローズが考案した音楽教育法です。音楽を聴いて体を動かすことで、リズム感・音感・集中力・表現力などを育てます。</p></details>
@@ -315,6 +339,8 @@
 
   <!-- CONTACT -->
   <section id="contact" class="contact">
+    <img class="deco deco-contact-l" src="images/sunflower-3.svg" alt="" aria-hidden="true">
+    <img class="deco deco-contact-r" src="images/sunflower-1.svg" alt="" aria-hidden="true">
     <div class="wrap">
       <div class="sec-head fade"><span class="en">Contact</span><h2>お問い合わせ・体験レッスン</h2></div>
       <p class="fade">🌻 生徒募集中・体験レッスン実施中です 🌻<br>お申し込み・ご質問は、InstagramのDMまたはFacebookからお気軽にどうぞ。レッスンや発表会の様子も投稿しています。</p>
