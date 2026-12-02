@@ -1,0 +1,5 @@
+# sw.js と manifest は毎回サーバーに確かめさせる（新しい版にすぐ気づけるように）
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache

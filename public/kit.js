@@ -22,6 +22,7 @@ const MARGINS = [0.25, 0.35, 0.45];
 const SAMPLES = [3, 5, 10];
 const FONT = `'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif`;
 const VW = 1000; // 図面の横幅（SVGの座標）
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // 指で操作する端末（スマホ・タブレット）
 const SVG_STYLE = `<style>.kd-o{fill:none;stroke:#1c2128;stroke-width:1.8;stroke-linejoin:round}.kd-h{stroke-dasharray:8 5;stroke-width:1.1}.kd-d{fill:none;stroke:#59606b;stroke-width:.9}.kd-t{font-size:15px;fill:#1c2128}.kd-n{font-size:17px;font-weight:700;fill:#1c2128}</style>`;
 
 // 影を落とす・受けるを最初から「入」にした Mesh（製品が false にしたものはそのまま）
@@ -45,7 +46,6 @@ export function run(P) {
   app.innerHTML = `
 <header class="k-head" id="k-head">
   <div class="k-title">
-    <a class="k-back" href="index.html">← 一覧</a>
     <div class="k-tt"><h1>${esc(P.name)}</h1><p class="k-lead">${esc(P.lead)}</p></div>
   </div>
   <div class="k-meters" id="k-meters"></div>
@@ -66,7 +66,7 @@ export function run(P) {
     <div class="k-nogl" hidden>この端末では3Dが表示できません。条件・チェック・書類は使えます。</div>
     <div class="k-ov k-ov-modes" id="k-modes"></div>
     <div class="k-ov k-ov-acts" id="k-acts"></div>
-    <div class="k-ov k-ov-bottom"><div class="k-stepbar" id="k-stepbar" hidden></div><div class="k-hint" id="k-hint">ドラッグで回す／ホイールで拡大／部品をクリックで説明</div></div>
+    <div class="k-ov k-ov-bottom"><div class="k-stepbar" id="k-stepbar" hidden></div><div class="k-hint" id="k-hint">${TOUCH ? '指でなぞって回す／2本指で拡大／部品をタップで説明' : 'ドラッグで回す／ホイールで拡大／部品をクリックで説明'}</div></div>
   </section>
   <section class="k-panel k-right">
     <h2>② 自動設計チェック</h2>
@@ -172,7 +172,7 @@ export function run(P) {
           <dt>材質</dt><dd>${esc(p.mat)}</dd><dt>寸法</dt><dd>${esc(p.size)}</dd>
           <dt>数量</dt><dd>${num(p.qty)} 個</dd><dt>単価</dt><dd>${yen(p.cost)}</dd>
           <dt>手配日数</dt><dd>${p.lead || 0} 日</dd><dt>作り方</dt><dd>${esc(p.how)}</dd></dl></div>`
-      : `<p class="k-empty">3Dの部品をクリックするか、下の部品表から選ぶと、ここに説明が出ます。</p>`;
+      : `<p class="k-empty">3Dの部品を${TOUCH ? 'タップ' : 'クリック'}するか、下の部品表から選ぶと、ここに説明が出ます。</p>`;
     $('#k-bomsum').innerHTML = M.parts.map((x) => `<div class="k-bs ${x.id === sel ? 'sel' : ''}" data-part="${esc(x.id)}" role="button" tabindex="0"><span>${esc(x.name)} <small>× ${num(x.qty)}</small></span><b>${yen(x.cost * x.qty)}</b></div>`).join('')
       + `<div class="k-bs sum"><span>材料・購入品の合計（1台）</span><b>${yen(S.material)}</b></div>`;
   }

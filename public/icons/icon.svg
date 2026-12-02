@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- テナント看板のアイコン。絵はすべて中央の円（直径80%）の中に収め、丸や角丸に切り抜かれても欠けないようにしている -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a6a57"/>
+      <stop offset="1" stop-color="#2c4236"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset="1" stop-color="#f3ecdb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(.9) translate(-256 -256)">
+  <!-- 地面 -->
+  <rect x="96" y="398" width="320" height="10" rx="5" fill="#1f2f27" opacity=".55"/>
+  <!-- 脚（左）と主柱（右） -->
+  <rect x="124" y="318" width="26" height="84" fill="#1c2128"/>
+  <rect x="352" y="104" width="44" height="298" rx="3" fill="#1c2128"/>
+  <!-- 看板の枠 -->
+  <rect x="112" y="112" width="244" height="210" rx="6" fill="#1c2128"/>
+  <!-- 建物名（上の帯） -->
+  <rect x="122" y="122" width="224" height="46" rx="3" fill="#d98a12"/>
+  <rect x="160" y="140" width="148" height="10" rx="5" fill="#fff" opacity=".95"/>
+  <!-- 店名のマス 3段×2列 -->
+  <g fill="url(#glow)">
+    <rect x="122" y="176" width="108" height="42" rx="3"/>
+    <rect x="238" y="176" width="108" height="42" rx="3"/>
+    <rect x="122" y="224" width="108" height="42" rx="3"/>
+    <rect x="238" y="224" width="108" height="42" rx="3"/>
+    <rect x="122" y="272" width="108" height="42" rx="3"/>
+    <rect x="238" y="272" width="108" height="42" rx="3"/>
+  </g>
+  <g fill="#8a9098">
+    <rect x="140" y="193" width="72" height="8" rx="4"/>
+    <rect x="256" y="193" width="58" height="8" rx="4"/>
+    <rect x="140" y="241" width="54" height="8" rx="4"/>
+    <rect x="256" y="241" width="72" height="8" rx="4"/>
+    <rect x="140" y="289" width="64" height="8" rx="4"/>
+    <rect x="256" y="289" width="50" height="8" rx="4"/>
+  </g>
+  </g>
+</svg>

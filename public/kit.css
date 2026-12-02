@@ -246,3 +246,81 @@ small { font-size: .78em; }
 
 /* スマホでは上のバーを固定しない（画面をふさぐため） */
 @media (max-width: 900px) { .k-head { position: static; } .k-docs, .k-work { scroll-margin-top: .5rem; } }
+
+/* =====================================================================
+   スマホ・タブレット（指で操作する端末）向け
+   押す所はすべて 48px（3rem）以上。iPhone で入力欄を押したとき画面が勝手に拡大されないよう、文字は16px以上
+   ===================================================================== */
+button, a, [role="button"] { -webkit-tap-highlight-color: rgba(217, 138, 18, .18); touch-action: manipulation; }
+
+@media (pointer: coarse) {
+  .k-btn, .k-chip, .k-back, .k-bs { min-height: 3rem; }
+  .k-btn, .k-chip { padding: .45rem 1rem; font-size: 1rem; border-radius: .75rem; }
+  .k-in { min-height: 3rem; font-size: max(1rem, 16px); padding: .45rem .8rem; }
+  .k-seg { gap: .5rem; }
+  .k-seg .k-chip { flex: 1 1 auto; min-width: 4.2rem; }     /* 選択肢は横いっぱいに広げて、押せる面を大きく */
+  .k-opt { margin-bottom: 1.1rem; }
+  .k-opt-l { font-size: .95rem; }
+  .k-bs { padding: .45rem .6rem; font-size: .9rem; }
+  .k-reset { min-height: 3.25rem; }
+  .k-tab { min-width: 5.5rem; }
+  .k-tabs { gap: .5rem; scroll-snap-type: x proximity; }
+  .k-tab { scroll-snap-align: start; }
+  .k-tb tr.click td { padding-top: .75rem; padding-bottom: .75rem; }   /* 行を押す表（部品表・作業標準書） */
+  .k-steprow .k-btn { min-width: 3.5rem; }
+  /* 3Dの上のボタン：3Dを隠しすぎないよう少しだけ小さく（それでも44px） */
+  .k-ov .k-btn { min-height: 2.75rem; padding: .3rem .75rem; font-size: .9rem; }
+  .k-ov { gap: .45rem; }
+  /* ホバーの枠色が指を離したあとも残らないように */
+  .k-btn:hover, .k-chip:hover { border-color: var(--line); }
+  .k-btn.on:hover, .k-chip.on:hover { border-color: var(--accent); }
+}
+@media (pointer: coarse) and (max-width: 600px) {
+  .k-demo { width: 100%; }
+  .k-demo .k-btn { flex: 1 1 auto; padding: .45rem .7rem; font-size: .95rem; }
+  .k-ov .k-btn { padding: .3rem .6rem; font-size: .85rem; }
+  .k-ov-modes { max-width: 70%; }
+  .k-ov-acts { max-width: 30%; }
+  .k-stage { height: 58vh; height: 58svh; }
+  .k-hint { font-size: .75rem; }
+  .k-tb { font-size: .9rem; }
+}
+
+/* ホーム画面から開いたとき（アプリとして動いているとき） */
+html.k-app body { overscroll-behavior-y: none; }
+@media (display-mode: standalone) { #k-full { display: none !important; } }
+
+/* ---- ホーム画面に追加・電波なし・新しい版のお知らせ ---- */
+.k-install { border-color: #2c4236; color: #2c4236; }
+.k-offline {
+  position: sticky; top: 0; z-index: 40; padding: .5rem 1rem; text-align: center;
+  background: #1c2128; color: #fff; font-size: .9rem; font-weight: 700;
+}
+.k-toast {
+  position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 70; transform: translateX(-50%);
+  display: flex; align-items: center; gap: .8rem; width: max-content; max-width: calc(100% - 2rem);
+  padding: .6rem .7rem .6rem 1.1rem; border-radius: 1rem; background: #1c2128; color: #fff; font-weight: 700;
+  box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25);
+}
+.k-sheet {
+  position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(20, 23, 29, .5);
+}
+.k-sheet-box {
+  width: 100%; max-width: 32rem; padding: 1.4rem 1.3rem calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  background: var(--panel); border-radius: 1.2rem 1.2rem 0 0;
+}
+.k-sheet-box h2 { margin: 0 0 .6rem; font-size: 1.2rem; }
+.k-sheet-box ol { margin: 0 0 .8rem; padding-left: 1.4rem; font-size: 1.05rem; line-height: 1.9; }
+.k-sheet-box p { margin: 0 0 1rem; color: var(--sub); font-size: .92rem; }
+.k-sheet-close { width: 100%; min-height: 3rem; font-size: 1rem; }
+.k-share { display: inline-block; padding: 0 .3rem; border: 1px solid var(--line); border-radius: .3rem; font-size: .85em; }
+
+@media print { .k-offline, .k-toast, .k-sheet, .k-install { display: none !important; } }
+
+/* スマホ：上の数字は2列に並べ、外形（長い数字）は横いっぱいにして切れないようにする */
+@media (max-width: 600px) {
+  .k-meters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: .4rem; }
+  .k-meters .k-meter:first-child { grid-column: 1 / -1; }
+  .k-meter b { white-space: normal; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "テナント看板 3Dで見る・条件から見積まで",
+  "short_name": "看板見積",
+  "description": "条件を押すと、3D・設計チェック・見積・図面がその場で出ます。電波がなくても動きます。",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f0eb",
+  "theme_color": "#2c4236",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
