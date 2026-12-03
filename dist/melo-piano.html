@@ -110,6 +110,9 @@ h1,h2,h3{margin:0;font-weight:800;text-wrap:balance;line-height:1.3}
 .bar.sun>i{background:var(--sun)}
 
 .teacher-note{display:flex;gap:12px;align-items:flex-start}
+.msg-add{width:100%;border-style:dashed;cursor:pointer;font:inherit;color:inherit}
+.msg-card{display:flex;flex-direction:column;gap:8px;border-color:#D9C4F2;background:#FBF7FF}
+.msg-card textarea{width:100%;font:inherit;font-size:1rem}
 .teacher-note .av{flex:none;width:40px;height:40px;border-radius:50%;background:#EFE3FF;color:#4A3B34;border:2px solid #4A3B34;display:grid;place-items:center;font-weight:800}
 
 .home-sw{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 2px}
@@ -707,7 +710,7 @@ const KJ_KIDS=[
 const kanjiMode=()=>!!S.prefs.kanji;
 function kjText(t){if(!t||!/[぀-ヿ一-鿿]/.test(t))return t;for(const [r,b] of (kanjiMode()?KJ_ADULT:KJ_KIDS))t=t.replace(r,b);return t}
 const KJ_ATTR=["aria-label","title","placeholder","alt"];
-function kjSkip(el){if(!el||!el.closest)return true;if(el.closest("[data-raw],script,style,textarea,select,input"))return true;return /^teacher/.test(curScreen||"")&&!!el.closest("#app")}
+function kjSkip(el){if(!el||!el.closest)return true;if(el.closest("[data-raw],script,style,textarea,select,input"))return true;return /^teacher/.test(curScreen||"")&&!el.closest("#nav")}
 function kjNode(n){if(n.nodeType===3){const el=n.parentElement;if(kjSkip(el))return;const v=kjText(n.data);if(v!==n.data)n.data=v;return}
   if(n.nodeType!==1||kjSkip(n))return;
   KJ_ATTR.forEach(a=>{const v=n.getAttribute(a);if(v){const w=kjText(v);if(w!==v)n.setAttribute(a,w)}});
@@ -732,7 +735,8 @@ function renderHome(){const m=mood(),eq=P().equip,a=S.assignment,w=weekly(),toda
   ${IN_ARTIFACT&&C.checked&&!C.on?`<div class="card" style="background:#FFF6E0;border-color:#F2D9A6"><b>ログインすると、せんせいの かだいが とどくよ</b><div class="muted" style="font-size:.85rem">いまは この たんまつ だけの れんしゅうに なっています。claude.ai に ログインして ひらきなおしてね。</div></div>`:""}
   <div class="home-top"><div class="mascot-card ${m==="angry"?"bg-angry":eq.bg}"><div class="mascot ${m}">${mascotSVG(m)}</div><div class="bubble">${callName()?esc(moodText()).split(esc(callName())).join(`<span data-raw>${esc(callName())}</span>`):esc(moodText())}</div></div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:1rem">こんしゅうの れんしゅう</h2><span class="label">ベスト ${P().best}日れんぞく</span></div><div class="week" style="margin-top:10px">${days}</div></div></div>
-  ${a.message?`<div class="card teacher-note"><div class="av">先</div><div><div class="label">せんせいから${C.on&&!C.teacher?(C.loaded?"・さいしんの課題":"・せつぞく中…"):""}</div><div data-raw>${esc(a.message)}</div></div></div>`:""}
+  ${!a.message&&C.on&&C.teacher?`<button class="card teacher-note msg-add" id="msgEdit" data-raw><div class="av">先</div><div style="text-align:left"><b>せんせいからの メッセージを 書く</b><div class="muted" style="font-size:.85rem">生徒の ホームの ここに 出ます(先生だけに 見えるボタン)</div></div></button>`:""}
+  ${a.message?`<div class="card teacher-note"><div class="av">先</div><div style="flex:1"><div class="label">せんせいから${C.on&&!C.teacher?(C.loaded?"・さいしんの課題":"・せつぞく中…"):""}</div><div data-raw>${esc(a.message)}</div>${C.on&&C.teacher?`<button class="btn ghost small" id="msgEdit" style="margin-top:8px" data-raw>✏ 書きなおす</button>`:""}</div></div>`:""}
   <div class="lessons">
    <button class="lesson" data-l="notes"><span class="ic" style="background:#D6ECFF">${IC.note}</span><span><h3>がくふを よもう</h3><span class="sub">${a.staffView==="grand"?"大譜表・":""}${a.notes.length}この おんぷ・${a.notesCount}もん</span><div class="bar"><i style="width:${pct(w.notes,G.notes)}%"></i></div><span class="sub">こんしゅう ${w.notes}/${G.notes}かい</span></span><span class="check ${today.notesS?"on":""}">${today.notesS?IC.check:""}</span></button>
    <button class="lesson" data-l="rhythm"><span class="ic" style="background:#FFF0CC">${IC.drum}</span><span><h3>リズムうち</h3><span class="sub">${cornersOn().length}コーナー・テンポ ${a.bpm}</span><div class="bar"><i style="width:${pct(w.rhythm,G.rhythm)}%"></i></div><span class="sub">こんしゅう ${w.rhythm}/${G.rhythm}クリア</span></span><span class="check ${today.rhythm?"on":""}">${today.rhythm?IC.check:""}</span></button>
@@ -742,6 +746,7 @@ function renderHome(){const m=mood(),eq=P().equip,a=S.assignment,w=weekly(),toda
   <div class="card chest">${IC.chest}<div style="flex:1"><b>こんしゅうの たからばこ</b><div class="sub muted" style="font-size:.85rem">${FGon?4:3}つの もくひょうを ぜんぶ たっせいすると コイン30まい!</div></div>${w.claimed?`<span class="label">うけとりずみ</span>`:`<button class="btn sun small" id="claim" ${allDone?"":"disabled"}>あける</button>`}</div>
   </section>`;
   $$(".lesson").forEach(b=>b.onclick=()=>{ac();go(b.dataset.l)});
+  {const me=$("#msgEdit");if(me)me.onclick=async()=>{msgFocus=true;go("teacher");if(C.on&&C.teacher&&!editable())await switchTarget("common")}}
   $("#nmEdit").onclick=()=>{const h=$("#nmHost");if(h.innerHTML){h.innerHTML="";return}inlineForm(h,"メロに よんで ほしい なまえ",callName(),v=>{setMyName(v);renderHome()},()=>{});const i=$("#iff",h);i.maxLength=12;i.setAttribute("data-raw","")};
   {const box=$(".lessons");lessonOrder().forEach(k=>{const el=box.querySelector(`[data-l="${k}"]`);if(el)box.appendChild(el)})}
   const c=$("#claim");if(c)c.onclick=()=>{w.claimed=true;P().coins+=30;save();sfx("win");confetti();toast("たからばこから コイン30まい!");renderHome()}}
@@ -1077,14 +1082,27 @@ function renderTeacherGate(){if(!teacherAllowed()){toast("せんせい用ペー�
 function renderTeacher(){setNav("teacher");const a=S.assignment;
   const tabs=[["notes","音符"],["rhythm","リズム"],["finger","指番号"],["song","曲"],["record","記録"],["settings","課題・設定"]];
   app.innerHTML=`<section class="screen"><div class="row" style="justify-content:space-between"><h2>せんせい用ページ</h2>${C.on?`<span class="stat" id="syncPill" style="font-size:.8rem"></span>`:`<button class="btn ghost small" id="lock">とじる</button>`}</div>
-   ${C.on&&C.teacher?targetBar():""}<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-t="${k}" class="${tTab===k?"on":""}">${l}</button>`).join("")}</div><div id="tb" class="screen"></div></section>`;
+   ${C.on&&C.teacher?targetBar():""}${!C.on||editable()?msgCard():""}<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-t="${k}" class="${tTab===k?"on":""}">${l}</button>`).join("")}</div><div id="tb" class="screen"></div></section>`;
   const lk=$("#lock");if(lk)lk.onclick=()=>{teacherOK=false;go("home")};syncPill();
-  $$("[data-t]").forEach(b=>b.onclick=()=>{tTab=b.dataset.t;renderTeacher()});
+  $$("[data-t]").forEach(b=>b.onclick=()=>{tTab=b.dataset.t;renderTeacher()});bindMsgCard();
   if(C.on&&C.teacher){bindTargetBar();if(!editable()&&tTab!=="record"){const nm=esc(stuName(C.target));
     $("#tb").innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center"><b>${nm}さん 専用の課題は まだ ありません</b><p class="muted" style="margin:0">いまの 共通の課題を コピーして、${nm}さん だけの 音符・リズム・曲・目標に かえられます。</p><button class="btn green" id="mkIndiv">${nm}さん 専用の課題を つくる</button></div>`;
     $("#mkIndiv").onclick=()=>makeIndiv(C.target);return}}
   ({notes:tNotes,rhythm:tRhythm,finger:tFinger,song:tSong,record:tRecord,settings:tSettings}[tTab])($("#tb"))}
 const saved=()=>{if(save())toast("保存しました")};
+/* 先生からのメッセージ: shown on the student's home; edited at the top of the teacher page */
+function msgCard(){const a=S.assignment,who=C.on&&C.teacher&&C.target!=="common"?`${esc(stuName(C.target))}さん へ`:(C.on?"みんな へ":"");
+  return `<div class="card msg-card"><div class="row" style="justify-content:space-between"><label for="msgTop"><b>せんせいからの メッセージ</b> <span class="muted" style="font-size:.85rem">${who}(生徒の ホームに 出ます)</span></label><span class="muted" id="msgN" style="font-size:.8rem">${a.message.length}/140</span></div>
+   <textarea id="msgTop" rows="3" maxlength="140" placeholder="れい: こんしゅうは ドレミを よく みて ひこうね!">${esc(a.message)}</textarea>
+   <div class="row"><button class="btn small" id="msgSave">メッセージを 保存</button><button class="btn ghost small" id="msgClear">けす</button><span class="muted" id="msgSt" style="font-size:.8rem"></span></div></div>`}
+function bindMsgCard(){const t=$("#msgTop");if(!t)return;const a=S.assignment;let tm=0;
+  const commit=(quiet)=>{clearTimeout(tm);const v=t.value.trim();if(v===a.message)return;a.message=v;if(save()&&!quiet)toast(C.on?"メッセージを 保存しました(生徒に とどきます)":"メッセージを 保存しました");const st=$("#msgSt");if(st)st.textContent="保存ずみ"};
+  t.oninput=()=>{$("#msgN").textContent=t.value.length+"/140";const st=$("#msgSt");if(st)st.textContent="";clearTimeout(tm);tm=setTimeout(()=>commit(true),900)};
+  t.onblur=()=>commit(true);
+  $("#msgSave").onclick=()=>{commit(true);toast(C.on?"メッセージを 保存しました(生徒に とどきます)":"メッセージを 保存しました")};
+  $("#msgClear").onclick=()=>{t.value="";$("#msgN").textContent="0/140";commit(false)};
+  if(msgFocus){msgFocus=false;t.focus();t.scrollIntoView({block:"center"})}}
+let msgFocus=false;
 function tNotes(el){const a=S.assignment;
   const grid=clef=>notesOf(clef).map(n=>{const id=clef+":"+n,on=a.notes.includes(id);return `<button class="chip ${on?"on":""}" data-n="${id}">${staffSVG(clef,n,{s:8,w:84,h:84,y0:22,nx:58})}${SOL[n[0]]}<small>${n}</small></button>`}).join("");
   const step=a.staffView==="grand"?3:a.notes.length&&a.notes.every(n=>n.startsWith("treble"))?1:a.notes.length&&a.notes.every(n=>n.startsWith("bass"))?2:0;
@@ -1293,7 +1311,7 @@ function tRecordBody(el){const a=S.assignment,w=weekly(),G=a.goals,days=[];for(l
    <div class="card"><b>曲の ふりかえり(生徒の 自己評価)</b>${a.songs.map(s=>{const r=P().ratings[s.id];return `<div style="margin-top:10px"><b>${esc(s.title)}</b>${r?`<div class="muted" style="font-size:.85rem">${r.date}・${r.min}分・通して${r.throughs}回</div><ul style="margin:4px 0 0;padding-left:1.2em">${r.items.map(it=>`<li>${esc(it.c)}: <b>${it.v==null?"-":["できた","もうすこし","むずかしい"][it.v]}</b></li>`).join("")}</ul>`:`<div class="muted" style="font-size:.85rem">まだ記録がありません</div>`}${(P().memos[s.id]||[]).length?`<div class="muted" style="font-size:.85rem;margin-top:4px">生徒のメモ: ${P().memos[s.id].map(m=>esc(m.text)).join(" / ")}</div>`:""}</div>`}).join("")}</div>`}
 function tSettings(el){const a=S.assignment;
   el.innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:12px"><b>今週の課題</b>
-   <div class="field"><label for="msg">せんせいからの ひとこと(ホームに表示)</label><textarea id="msg" rows="3" maxlength="140">${esc(a.message)}</textarea></div>
+   <div class="muted" style="font-size:.85rem">せんせいからの メッセージは、このページの いちばん上で 書きなおせます。</div>
    <div class="row"><div class="field grow"><label for="g1">音符(回/週)</label><input id="g1" type="number" min="1" max="50" value="${a.goals.notes}"></div><div class="field grow"><label for="g2">リズム(クリア/週)</label><input id="g2" type="number" min="1" max="100" value="${a.goals.rhythm}"></div><div class="field grow"><label for="g3">曲(分/週)</label><input id="g3" type="number" min="5" max="600" value="${a.goals.songMin}"></div><div class="field grow"><label for="g4">指番号(回/週)</label><input id="g4" type="number" min="1" max="50" value="${a.goals.finger||5}"></div></div>
    <div class="field"><label>れんしゅうの じゅんばん(生徒の ホームに この順で ならびます)</label><ol class="pins-list" id="ord">${lessonOrder().map((k,i,arr)=>`<li style="align-items:center"><span class="num" style="background:var(--berry)">${i+1}</span><span style="flex:1">${LESSON_NAMES[k]}</span><button class="btn ghost small" data-up="${k}" ${i===0?"disabled":""} aria-label="上へ">↑</button><button class="btn ghost small" data-down="${k}" ${i===arr.length-1?"disabled":""} aria-label="下へ">↓</button></li>`).join("")}</ol></div>
    <div id="nw"><button class="btn berry small" style="background:var(--berry);box-shadow:0 4px 0 #7E3BB0" id="newWeek">あたらしい週の 課題として 出す</button><div class="muted" style="font-size:.8rem;margin-top:6px">今週の目標の カウントが 0から はじまります(コインや れんぞく日数は のこります)。</div></div></div>
@@ -1302,7 +1320,6 @@ function tSettings(el){const a=S.assignment;
     <div class="row"><button class="btn small grow" id="exp">課題ファイルを 保存</button><label class="btn ghost small grow" style="text-align:center">課題ファイルを 読みこむ<input id="imp" type="file" accept="application/json,.json" hidden></label></div></div>`}
    ${C.on?"":`<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>暗証番号</b><div class="row"><input id="np" inputmode="numeric" maxlength="4" placeholder="あたらしい 4けた" class="grow" style="flex:1"><button class="btn ghost small" id="npb">かえる</button></div></div>`}
    <div class="card" id="rst"><button class="btn red small" id="reset">${C.on?"この端末の 記録と コインを リセット":"生徒の 記録と コインを リセット"}</button></div>`;
-  $("#msg",el).onchange=e=>{a.message=e.target.value.trim();saved()};
   [["g1","notes"],["g2","rhythm"],["g3","songMin"],["g4","finger"]].forEach(([i,k])=>$("#"+i,el).onchange=e=>{a.goals[k]=Math.max(1,+e.target.value||1);saved()});
   if($("#sn",el))$("#sn",el).onchange=e=>{S.studentName=e.target.value.trim().slice(0,12);S.nameAt=Date.now();saved()};
   $$("[data-up],[data-down]",el).forEach(b=>b.onclick=()=>{const o=lessonOrder(),k=b.dataset.up||b.dataset.down,i=o.indexOf(k),j=b.dataset.up?i-1:i+1;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];a.order=o;saved();tSettings(el)});
