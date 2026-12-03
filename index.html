@@ -23,15 +23,16 @@
 -->
 <style>
   :root{
-    --bg:#fffcf4; --bg-alt:#fdf3da; --card:#ffffff;
-    --ink:#3a2f24; --ink-soft:#75685a; --line:#f0e2c2;
+    --bg:#f7f1e3; --bg-alt:rgba(246,214,130,.16); --card:rgba(255,253,247,.78);
+    --ink:#3a2f24; --ink-soft:#75685a; --line:#e8d9b8;
     --sun:#f5b301; --sun-deep:#d98e04; --leaf:#6a9a4b; --brown:#7a4a23; --key:#231d18;
     --todo:#fff1a8;
     --radius:16px; --max:1080px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);
+  body{margin:0;color:var(--ink);
+    background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 55%),radial-gradient(ellipse at 85% 70%,rgba(214,186,140,.12),transparent 60%),url(images/canvas.svg) var(--bg);background-attachment:fixed,fixed,scroll;
     font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.9;font-size:16px;-webkit-font-smoothing:antialiased}
   img{max-width:100%;display:block}
   a{color:var(--brown)}
@@ -40,7 +41,7 @@
   .round{font-family:"Zen Maru Gothic",sans-serif}
 
   /* header */
-  header{position:sticky;top:0;z-index:10;background:rgba(255,252,244,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header{position:sticky;top:0;z-index:10;background:rgba(247,241,227,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:66px}
   .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
   .logo svg{width:34px;height:34px;flex:none}
@@ -65,7 +66,7 @@
     box-shadow:0 10px 30px -12px rgba(0,0,0,.2);font-size:13px;line-height:1.6}
   .hero-photo .badge strong{display:block;font-family:"Zen Maru Gothic";font-size:16px;color:var(--sun-deep)}
   .keys{height:56px;display:flex;margin-top:64px}
-  .keys span{flex:1;border-right:1px solid var(--line);background:#fff;position:relative}
+  .keys span{flex:1;border-right:1px solid var(--line);background:rgba(255,253,247,.85);position:relative}
   .keys span.b::after{content:"";position:absolute;right:-30%;top:0;width:60%;height:58%;background:var(--key);border-radius:0 0 3px 3px;z-index:1}
 
   .btn{display:inline-block;padding:14px 32px;border-radius:999px;text-decoration:none;font-weight:500;letter-spacing:.06em;font-size:15px;transition:.2s}
@@ -103,7 +104,7 @@
   .course .card:nth-child(3){border-top-color:#e98a5a}
   table.price{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
   .price th,.price td{padding:16px 20px;border-bottom:1px solid var(--line);text-align:left}
-  .price th{background:#fbe9bd;font-weight:500;font-size:14px}
+  .price th{background:rgba(246,214,130,.35);font-weight:500;font-size:14px}
   .price td:last-child{text-align:right;font-weight:700;white-space:nowrap}
   .price tr:last-child td{border-bottom:0}
   .note{color:var(--ink-soft);font-size:14px;margin-top:14px}
@@ -135,7 +136,7 @@
   .map{aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
   .map iframe{width:100%;height:100%;border:0}
 
-  .contact{text-align:center;background:linear-gradient(180deg,var(--bg) 0%,#fdecc0 100%)}
+  .contact{text-align:center;background:linear-gradient(180deg,transparent 0%,rgba(246,205,110,.22) 100%)}
   .contact p{color:var(--ink-soft);max-width:580px;margin:0 auto 32px}
   .sns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
   .sns a{display:inline-flex;align-items:center;gap:10px;padding:15px 32px;border-radius:999px;color:#fff;text-decoration:none;font-weight:500;letter-spacing:.04em}
@@ -150,7 +151,7 @@
   /* 水彩ひまわりの背景装飾 */
   .hero,section{position:relative;overflow:hidden}
   .hero>.wrap,section>.wrap,.keys{position:relative;z-index:1}
-  .deco{position:absolute;z-index:0;pointer-events:none;user-select:none;opacity:.55}
+  .deco{position:absolute;z-index:0;pointer-events:none;user-select:none;opacity:.6;mix-blend-mode:multiply}
   .deco-hero-l{left:-70px;bottom:40px;width:260px;opacity:.5}
   .deco-hero-r{right:-60px;top:-30px;width:250px;opacity:.35;transform:rotate(12deg)}
   .deco-about{right:-50px;bottom:-60px;width:220px;transform:scaleX(-1)}
@@ -169,7 +170,7 @@
   .fade.in{opacity:1;transform:none}
 
   @media (max-width:860px){
-    .menu{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
+    .menu{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:0;background:#f7f1e3;border-bottom:1px solid var(--line)}
     .menu.open{display:flex}
     .menu a{display:block;padding:14px 20px}
     .menu-btn{display:block}
