@@ -1299,7 +1299,7 @@ function tRecordCloud(el){watchStudents(()=>{const list=C.students;
   const st=list.find(s=>s.id===C.stuSel);
   el.innerHTML=`<div class="card"><div class="label">生徒を えらぶ</div><div class="row" style="margin-top:8px">${list.map(s=>`<button class="btn small ${s.id===C.stuSel?"":"ghost"}" data-stu="${s.id}">${esc(C.names[s.id]||"生徒")}</button>`).join("")}</div><div class="row" style="margin-top:10px;gap:6px;align-items:center"><span class="label">メロが よぶ なまえ</span><input id="stuNick" value="${esc(st.nick||C.acct[st.id]||"")}" maxlength="12" style="flex:1;min-width:7em"><button class="btn small" id="stuNickOk">変更</button></div><div class="muted" style="font-size:.8rem;margin-top:4px">${C.acct[st.id]?`アカウント名: ${esc(C.acct[st.id])}・`:""}生徒が 自分で 変えることも できます(あとから 変えた ほうが 使われます)</div><div class="muted" style="font-size:.8rem;margin-top:6px">さいごの 更新: ${st.updatedAt?new Date(st.updatedAt).toLocaleString("ja-JP"):"-"}</div></div><div id="stuRec" class="screen"></div>`;
   $("#stuNickOk",el).onclick=async()=>{const v=$("#stuNick",el).value.trim().slice(0,12);if(!v)return $("#stuNick",el).focus();
-    try{const ref=C.db.doc("progress/"+st.id),cur=await ref.get(),d=cur.exists?cur.data():{};await ref.set({...d,nick:v,nickAt:Date.now()});st.nick=v;C.names[st.id]=v;toast(`なまえを「${v}」に 変更しました`);tRecordCloud(el)}catch(e){toast("変更できませんでした。通信を確認してください")}};
+    try{const ref=C.db.doc("progress/"+st.id),cur=await ref.get(),d=cur.exists?cur.data():{};const at=Date.now();C.myNickAt[st.id]=at;await ref.set({...d,nick:v,nickAt:at});st.nick=v;C.names[st.id]=v;toast(`なまえを「${v}」に 変更しました`);tRecordCloud(el)}catch(e){toast("変更できませんでした。通信を確認してください")}};
   $$("[data-stu]",el).forEach(b=>b.onclick=()=>{C.stuSel=b.dataset.stu;if(C.target!=="common")switchTarget(b.dataset.stu);else tRecordCloud(el)});
   const eff=C.indiv[st.id]||C.common;const o=S.p,oa=S.assignment;S.p={...defaultState().p,...JSON.parse(JSON.stringify(st.p||{}))};if(eff)S.assignment={...defaultState().assignment,...JSON.parse(JSON.stringify(eff.assignment))};
   try{tRecordBody($("#stuRec",el))}finally{S.p=o;S.assignment=oa}})}
@@ -1437,7 +1437,7 @@ function imgSrc(song){return song.assetId?"/_blob/"+song.assetId:song.image}
 /* opened inside the claude.ai viewer (shared link) vs. index.html opened directly */
 const IN_ARTIFACT=!!(window.claude&&typeof window.claude.use==="function");
 const teacherAllowed=()=>IN_ARTIFACT?(C.on&&C.teacher):true;
-const C={checked:false,on:false,db:null,user:null,assets:null,teacher:false,uid:null,myName:"",acct:{},loaded:false,status:"local",
+const C={checked:false,on:false,db:null,user:null,assets:null,teacher:false,uid:null,myName:"",acct:{},nicks:{},myNickAt:{},loaded:false,status:"local",
   target:"common",common:null,indiv:{},mine:null,lastA:{},lastEff:"",lastP:"",pushT:0,pushing:false,again:false,progT:0,
   students:null,stuUnsub:null,stuSel:null,names:{},sig:"",confirmDel:false,initAt:0};
 const pickA=d=>d?JSON.stringify({assignment:d.assignment,customRhythms:d.customRhythms||[]}):"";
@@ -1495,11 +1495,15 @@ async function initCloud(){const cl=window.claude;if(!cl||typeof cl.use!=="funct
   else if(C.uid){
     db.doc("assign/"+C.uid).onSnapshot(snap=>{if(snap.metadata.fromCache&&!snap.exists)return;C.mine=snap.exists?snap.data():null;studentApply()},()=>{});
     db.doc("progress/"+C.uid).onSnapshot(snap=>{if(snap.exists&&takeNick(snap.data())){refreshScreen();toast(`なまえが「${S.studentName}」に なったよ`)}},()=>{});
-    try{const ps=await db.doc("progress/"+C.uid).get();if(ps.exists){const d=ps.data();takeNick(d);if((d.updatedAt||0)>(S.pAt||0)){S.p={...defaultState().p,...d.p};S.pAt=d.updatedAt;C.lastP=JSON.stringify(S.p);saveLocal();refreshScreen()}}else cloudAfterSave()}catch(e){}}
+    try{const ps=await db.doc("progress/"+C.uid).get();if(ps.exists){const d=ps.data();takeNick(d);if(S.studentName&&(S.nameAt||0)>(d.nickAt||0))setTimeout(pushProgress,300);if((d.updatedAt||0)>(S.pAt||0)){S.p={...defaultState().p,...d.p};S.pAt=d.updatedAt;C.lastP=JSON.stringify(S.p);saveLocal();refreshScreen()}}else cloudAfterSave()}catch(e){}}
   refreshScreen()}
 function watchStudents(cb){if(C.stuUnsub){cb();return}C.students=null;
-  C.stuUnsub=C.db.collection("progress").onSnapshot(async snap=>{C.students=snap.docs.map(d=>({id:d.id,...d.data()}));
-    try{const ps=C.user?await C.user.profiles(C.students.map(x=>x.id)):{};C.students.forEach(x=>{C.acct[x.id]=(ps[x.id]&&ps[x.id].name)||"";C.names[x.id]=x.nick||C.acct[x.id]||"生徒"})}catch(e){}
+  C.stuUnsub=C.db.collection("progress").onSnapshot(async snap=>{const first=!C.students;C.students=snap.docs.map(d=>({id:d.id,...d.data()}));
+    // a name the student registered (or changed) in their app reaches the teacher here
+    const changed=[];C.students.forEach(x=>{const prev=C.nicks[x.id];if(x.nick&&prev!==undefined&&prev!==x.nick&&x.nickAt>(C.myNickAt[x.id]||0))changed.push(x.nick);C.nicks[x.id]=x.nick||"";if(x.nick)C.names[x.id]=x.nick});
+    try{const ps=C.user?await C.user.profiles(C.students.map(x=>x.id).filter(id=>!(id in C.acct))):{};Object.keys(ps||{}).forEach(id=>C.acct[id]=(ps[id]&&ps[id].name)||"")}catch(e){}
+    C.students.forEach(x=>C.names[x.id]=x.nick||C.acct[x.id]||"生徒");
+    if(!first&&changed.length)toast(`生徒が なまえを 登録しました: ${changed.join("、")}`);
     teacherSoft()},()=>{C.students=[];C.stuUnsub=null});
   cb()}
 function targetBar(){const ids=[...new Set([...(C.students||[]).map(x=>x.id),...Object.keys(C.indiv)])],t=C.target,nm=stuName(t);
