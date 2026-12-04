@@ -110,6 +110,8 @@ h1,h2,h3{margin:0;font-weight:800;text-wrap:balance;line-height:1.3}
 .bar.sun>i{background:var(--sun)}
 
 .teacher-note{display:flex;gap:12px;align-items:flex-start}
+.song-save{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-top:10px;border-top:2px dashed var(--line)}
+.song-save .btn{font-size:1.05rem}
 .excorner{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:10px}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:.85rem;padding:8px}
 .msg-add{width:100%;border-style:dashed;cursor:pointer;font:inherit;color:inherit}
@@ -1273,12 +1275,17 @@ function tSong(el){const a=S.assignment;let cur=a.songs[0]?.id,mode="pin",color=
     <ol class="pins-list">${song.pins.map((p,i)=>`<li><span class="num" style="background:${p.color}">${i+1}</span><span>${esc(p.text)}</span></li>`).join("")}</ol>
     <div class="field"><label>れんしゅうの ポイント(チェックリスト)</label><div class="list-edit">${song.checklist.map((c,i)=>`<div class="r"><input data-cl="${i}" value="${esc(c)}" maxlength="60" aria-label="ポイント${i+1}"><button class="del" data-cld="${i}">けす</button></div>`).join("")}<button class="btn ghost small" id="clAdd">+ ポイントを ふやす</button></div></div>
     <div class="field"><label for="gm">1回の もくひょう時間(分)</label><input id="gm" type="number" min="1" max="60" value="${song.goalMin}"></div>
+    <div class="song-save"><button class="btn green" id="songSave">この曲を 保存</button><span class="muted" style="font-size:.8rem">${C.on?"保存すると 生徒の 端末に とどきます":"保存すると 生徒の 画面に 出ます"}</span></div>
     <div id="delArea"><button class="btn red small" id="delS">この曲を けす</button></div></div>`:""}`;
   $$("[data-s]",el).forEach(b=>b.onclick=()=>{cur=b.dataset.s;draw()});
   $("#addS",el).onclick=()=>{const s={id:uid(),title:"あたらしい曲",image:null,sample:false,w:1000,h:700,pins:[],strokes:[],checklist:["ゆっくり ひく"],goalMin:10};a.songs.push(s);cur=s.id;saved();draw()};
   if(!song)return;
   $("#st",el).onchange=e=>{song.title=e.target.value.trim()||"曲";saved();draw()};
   $("#gm",el).onchange=e=>{song.goalMin=clamp(+e.target.value||10,1,60);saved()};
+  // explicit save: take whatever is typed now (title, goal, points), store it and send it
+  $("#songSave",el).onclick=()=>{song.title=$("#st",el).value.trim()||"曲";song.goalMin=clamp(+$("#gm",el).value||10,1,60);
+    $$("[data-cl]",el).forEach(i=>song.checklist[+i.dataset.cl]=i.value.trim());song.checklist=song.checklist.filter(Boolean);
+    if(save())toast(C.on?"曲を 保存しました(生徒に とどきます)":"曲を 保存しました");draw()};
   $("#img",el).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1400/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
     const apply=(fields)=>{const old={image:song.image,assetId:song.assetId,w:song.w,h:song.h,sample:song.sample};Object.assign(song,{image:null,assetId:null,w:c.width,h:c.height,sample:false,pins:[],strokes:[],sync:null},fields);
       if(!save()){Object.assign(song,old)}else toast("楽譜を とりこみました");draw()};
