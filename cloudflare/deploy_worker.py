@@ -27,9 +27,11 @@ shutil.copy(os.path.join(here, "functions/api/[[path]].js"), os.path.join(st, "a
 shutil.copy(os.path.join(here, "functions/_blob/[id].js"), os.path.join(st, "blob.js"))
 shutil.copy(os.path.join(here, "public/index.html"), os.path.join(st, "index.html"))
 shutil.copy(os.path.join(here, "public/thumb.png"), os.path.join(st, "thumb.png"))
+EXTRA = ["apple-touch-icon.png", "icon-192.png", "icon-512.png", "favicon.png", "manifest.webmanifest"]
+for f in EXTRA: shutil.copy(os.path.join(here, "public", f), os.path.join(st, f))
 toml = open(os.path.join(here, "wrangler.toml")).read()
 dbid = re.search(r'database_id = "([^"]*)"', toml).group(1)
-open(os.path.join(st, "wrangler.toml"), "w").write('name = "%s"\nmain = "worker.js"\ncompatibility_date = "2024-11-01"\nrules = [{ type = "Text", globs = ["**/*.html"] }, { type = "Data", globs = ["**/*.png"] }]\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' % (NAME, NAME, dbid))
+open(os.path.join(st, "wrangler.toml"), "w").write('name = "%s"\nmain = "worker.js"\ncompatibility_date = "2024-11-01"\nrules = [{ type = "Text", globs = ["**/*.html", "**/*.webmanifest"] }, { type = "Data", globs = ["**/*.png"] }]\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' % (NAME, NAME, dbid))
 if "--stage" in sys.argv: print("staged", st); sys.exit(0)
 
 # 2) D1 database (create once)
@@ -46,7 +48,7 @@ cf("PUT", "/accounts/%s/workers/scripts/%s" % (ACCT, NAME), form=[
     "blob.js=@%s;type=application/javascript+module;filename=blob.js" % os.path.join(st, "blob.js"),
     "index.html=@%s;type=text/plain;filename=index.html" % os.path.join(st, "index.html"),
     "thumb.png=@%s;type=application/octet-stream;filename=thumb.png" % os.path.join(st, "thumb.png"),
-])
+] + ["%s=@%s;type=%s;filename=%s" % (f, os.path.join(st, f), "text/plain" if f.endswith(".webmanifest") else "application/octet-stream", f) for f in EXTRA])
 print("script uploaded")
 # 4) public address on workers.dev
 cf("POST", "/accounts/%s/workers/scripts/%s/subdomain" % (ACCT, NAME), {"enabled": True, "previews_enabled": False})

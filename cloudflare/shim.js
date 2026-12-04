@@ -4,9 +4,12 @@
   const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
   const q = new URLSearchParams(location.search);
   if (q.get("c")) { LS.set("melo.class", q.get("c").trim()); }
-  if (q.has("c")) { q.delete("c"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+  // the student id can come in the address too: an icon added to the iPhone/iPad home screen keeps the address
+  // but not Safari's storage, so the address carries "which class" and "who" into the home-screen app
+  if (/^s_[a-z0-9]{12,40}$/.test(q.get("s") || "")) LS.set("melo.sid", q.get("s"));
   let sid = LS.get("melo.sid");
   if (!sid || !/^s_[a-z0-9]{12,40}$/.test(sid)) { const a = new Uint8Array(16); crypto.getRandomValues(a); sid = "s_" + [...a].map((b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join(""); LS.set("melo.sid", sid); }
+  { const code = LS.get("melo.class"); if (code && !q.has("sensei") && !q.has("t")) { q.set("c", code); q.set("s", sid); history.replaceState(null, "", location.pathname + "?" + q + location.hash); } }
   const POLL = 15000;
   const CF = (window.MELO_CF = {
     teacher: false, connected: false,
