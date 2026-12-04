@@ -111,6 +111,7 @@ h1,h2,h3{margin:0;font-weight:800;text-wrap:balance;line-height:1.3}
 .bar.sun>i{background:var(--sun)}
 
 .teacher-note{display:flex;gap:12px;align-items:flex-start}
+.excorner{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:10px}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:.85rem;padding:8px}
 .msg-add{width:100%;border-style:dashed;cursor:pointer;font:inherit;color:inherit}
 .msg-card{display:flex;flex-direction:column;gap:8px;border-color:#D9C4F2;background:#FBF7FF}
@@ -1171,6 +1172,7 @@ function tRhythm(el){const a=S.assignment;let build=[],ts=4;
   draw()}
 let tPlayer=null;
 function tFinger(el){const a=S.assignment,F=a.finger;let hand="R",build=[],editId=null;
+  const sameHand=(ei,dir)=>{for(let k=ei+dir;k>=0&&k<F.ex.length;k+=dir)if(F.ex[k].hand===F.ex[ei].hand)return k;return -1};
   // build = tokens "1".."5" and "|" (group separator). Groups are the blocks shown one per box.
   const groups=()=>{const g=[[]];build.forEach(t=>t==="|"?g.push([]):g[g.length-1].push(t));return g};
   const setGroups=g=>{build=[];g.filter(x=>x.length).forEach((x,i)=>{if(i)build.push("|");build.push(...x)})};
@@ -1189,7 +1191,9 @@ function tFinger(el){const a=S.assignment,F=a.finger;let hand="R",build=[],editI
     <div class="row"><label class="label" for="fper" style="min-width:8em">1回の 問題数</label><select id="fper" style="width:auto">${[3,5,8,10].map(n=>`<option ${(F.perSession||5)===n?"selected":""}>${n}</option>`).join("")}</select></div>
     <div class="muted" style="font-size:.8rem">生徒は さいしょに 右手・左手・両手 を えらびます。その手の 練習の「｜」で 区切った かたまりが 1問(カード1まい)に なり、1問ずつ 止まりながら すすみます。</div>
     <div class="muted" style="font-size:.8rem">⠿ を つかんで 上下に ドラッグ、または ↑↓ で じゅんばんを かえられます(生徒には この順で ならびます)。</div>
-    <div class="rhythm-list exlist">${F.ex.map((e,ei)=>`<div class="rcard exrow" data-ei="${ei}"><span class="exgrip" aria-hidden="true">⠿</span><span class="exmove"><button class="btn ghost small" data-eup="${ei}" ${ei===0?"disabled":""} aria-label="上へ">↑</button><button class="btn ghost small" data-edown="${ei}" ${ei===F.ex.length-1?"disabled":""} aria-label="下へ">↓</button></span><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1;min-width:0"><span class="label">${HANDNAME[e.hand]}</span>${seqHTML(e.seq,1)}</span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost small" data-fedit="${e.id}">なおす</button><button class="del" style="padding:6px 10px" data-fdel="${e.id}">けす</button></span></div>`).join("")||`<div class="muted">まだ ありません。下で つくってください。</div>`}</div></div>
+    ${[["R","右手","みぎて"],["L","左手","ひだりて"],["B","両手","りょうて"]].map(([h,k,r])=>{const items=F.ex.map((e,ei)=>[e,ei]).filter(([e])=>e.hand===h);
+     return `<div class="excorner" data-hc="${h}"><div class="row" style="justify-content:space-between"><b>${k}(${r})のコーナー</b><span class="muted" style="font-size:.85rem">${items.length}こ・${items.reduce((n,[e])=>n+e.seq.split("|").filter(Boolean).length,0)}もん</span></div>
+     <div class="rhythm-list exlist" data-hand-list="${h}">${items.map(([e,ei])=>`<div class="rcard exrow" data-ei="${ei}"><span class="exgrip" aria-hidden="true">⠿</span><span class="exmove"><button class="btn ghost small" data-eup="${ei}" ${sameHand(ei,-1)<0?"disabled":""} aria-label="上へ">↑</button><button class="btn ghost small" data-edown="${ei}" ${sameHand(ei,1)<0?"disabled":""} aria-label="下へ">↓</button></span><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1;min-width:0">${seqHTML(e.seq,1)}</span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost small" data-fedit="${e.id}">なおす</button><button class="del" style="padding:6px 10px" data-fdel="${e.id}">けす</button></span></div>`).join("")||`<div class="muted" style="font-size:.85rem">まだ ありません。下で「${k}」を えらんで つくると ここに 入ります。</div>`}</div></div>`}).join("")}</div>
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><b>${editId?"れんしゅうを なおす":"あたらしい れんしゅうを つくる"}</b>
     <div class="seg">${[["R","右手"],["L","左手"],["B","両手(同じ番号)"]].map(([k,l])=>`<button data-hand="${k}" class="${hand===k?"on":""}">${l}</button>`).join("")}</div>
     <div class="keypad5">${[1,2,3,4,5].map(n=>`<button data-fk="${n}">${n}</button>`).join("")}</div>
@@ -1208,16 +1212,17 @@ function tFinger(el){const a=S.assignment,F=a.finger;let hand="R",build=[],editI
   $$("[data-qh]",el).forEach(b=>b.onclick=()=>{F.quizHand=b.dataset.qh;saved();draw()});
   $("#fqc",el).onchange=e=>{F.quizCount=+e.target.value;saved()};
   $$("[data-fdel]",el).forEach(b=>b.onclick=()=>{F.ex=F.ex.filter(x=>x.id!==b.dataset.fdel);saved();draw()});
-  const moveEx=(from,to)=>{if(to<0||to>=F.ex.length||from===to)return;const [it]=F.ex.splice(from,1);F.ex.splice(to,0,it);saved();draw()};
-  $$("[data-eup]",el).forEach(b=>b.onclick=()=>moveEx(+b.dataset.eup,+b.dataset.eup-1));
-  $$("[data-edown]",el).forEach(b=>b.onclick=()=>moveEx(+b.dataset.edown,+b.dataset.edown+1));
+  const moveEx=(from,to)=>{if(to<0||to>F.ex.length||from===to)return;const [it]=F.ex.splice(from,1);if(to>from)to--;F.ex.splice(to,0,it);saved();draw()};
+  const swapEx=(a,b)=>{if(b<0)return;[F.ex[a],F.ex[b]]=[F.ex[b],F.ex[a]];saved();draw()};
+  $$("[data-eup]",el).forEach(b=>b.onclick=()=>swapEx(+b.dataset.eup,sameHand(+b.dataset.eup,-1)));
+  $$("[data-edown]",el).forEach(b=>b.onclick=()=>swapEx(+b.dataset.edown,sameHand(+b.dataset.edown,1)));
   // drag a row up or down (mouse or finger) by its grip
-  const xl=$(".exlist",el);if(xl){let dr=null;const clr=()=>$$(".exrow",xl).forEach(x=>x.classList.remove("over-t","over-b"));
+  $$(".exlist",el).forEach(xl=>{let dr=null;const clr=()=>$$(".exrow",xl).forEach(x=>x.classList.remove("over-t","over-b"));
     xl.addEventListener("pointerdown",e=>{const g=e.target.closest(".exgrip");if(!g)return;const row=g.closest(".exrow");e.preventDefault();dr={from:+row.dataset.ei,row,to:null};row.classList.add("dragging");try{xl.setPointerCapture(e.pointerId)}catch(x){}});
     xl.addEventListener("pointermove",e=>{if(!dr)return;clr();const t=document.elementFromPoint(e.clientX,e.clientY),r=t&&t.closest(".exrow");dr.to=null;
-      if(r&&r!==dr.row){const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;r.classList.add(after?"over-b":"over-t");dr.to=+r.dataset.ei+(after?1:0)}});
-    xl.addEventListener("pointerup",()=>{if(!dr)return;const d=dr;dr=null;d.row.classList.remove("dragging");clr();if(d.to==null)return;let to=d.to;if(d.from<to)to--;moveEx(d.from,to)});
-    xl.addEventListener("pointercancel",()=>{if(dr){dr.row.classList.remove("dragging");clr();dr=null}})}
+      if(r&&r!==dr.row&&xl.contains(r)){const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;r.classList.add(after?"over-b":"over-t");dr.to=+r.dataset.ei+(after?1:0)}});
+    xl.addEventListener("pointerup",()=>{if(!dr)return;const d=dr;dr=null;d.row.classList.remove("dragging");clr();if(d.to==null)return;moveEx(d.from,d.to)});
+    xl.addEventListener("pointercancel",()=>{if(dr){dr.row.classList.remove("dragging");clr();dr=null}})});
   $$("[data-hand]",el).forEach(b=>b.onclick=()=>{hand=b.dataset.hand;draw()});
   $$("[data-fk]",el).forEach(b=>b.onclick=()=>press(b.dataset.fk));
   $$("[data-fedit]",el).forEach(b=>b.onclick=()=>{const e=F.ex.find(x=>x.id===b.dataset.fedit);if(!e)return;editId=e.id;hand=e.hand;build=[...e.seq];draw();const t=$("#fadd",el);if(t)t.scrollIntoView({block:"center",behavior:"smooth"})});
@@ -1339,7 +1344,7 @@ function tSettings(el){const a=S.assignment;
    <div id="nw"><button class="btn berry small" style="background:var(--berry);box-shadow:0 4px 0 #7E3BB0" id="newWeek">あたらしい週の 課題として 出す</button><div class="muted" style="font-size:.8rem;margin-top:6px">今週の目標の カウントが 0から はじまります(コインや れんぞく日数は のこります)。</div></div></div>
    ${C.on?"":`<div class="card" style="display:flex;flex-direction:column;gap:12px"><b>生徒</b><div class="field"><label for="sn">生徒の なまえ(メロが よびます)</label><input id="sn" value="${esc(S.studentName)}" maxlength="12"></div></div>`}
    ${window.MELO_CF&&C.teacher?`<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>生徒に おくる リンク</b><p class="muted" style="margin:0;font-size:.9rem">この リンクを 生徒(保護者)に LINEや メールで おくってください。リンクで 開くと 課題が 自動で とどき、練習の 記録が「記録」タブに とどきます。</p>
-     <input id="cfLink" readonly value="${esc(window.MELO_CF.studentLink())}" style="font-size:.9rem"><div class="row"><button class="btn small grow" id="cfCopy">リンクを コピー</button><button class="btn ghost small grow" id="cfNewCode">リンクを 作りなおす</button></div>
+     <input id="cfLink" readonly value="${esc(window.MELO_CF.studentLink())}" style="font-size:.9rem"><div class="row"><button class="btn small grow" id="cfCopy">リンクを コピー</button><button class="btn ghost small grow" id="cfNewCode">リンクを 作りなおす</button></div><button class="btn ghost small" id="cfQr">QRコードを 出す</button><div id="cfQrBox" style="text-align:center"></div>
      <div class="muted" style="font-size:.8rem">「作りなおす」と 前の リンクは 使えなく なります(生徒には 新しい リンクを おくりなおします)。</div></div>
      <div class="card" style="display:flex;flex-direction:column;gap:10px"><b>先生の パスワード</b><div class="row"><input id="cfNewPw" type="password" autocomplete="new-password" placeholder="あたらしい パスワード(6文字以上)" style="flex:1;min-width:10em"><button class="btn ghost small" id="cfPwGo">変える</button></div><div class="muted" style="font-size:.8rem">変えると、ほかの 端末の 先生ログインは 切れます。</div><button class="btn ghost small" id="cfOut">この 端末で ログアウト</button></div>`:""}
    ${C.on&&!window.MELO_CF?`<div class="card" style="display:flex;flex-direction:column;gap:6px"><b>生徒への とどけかた</b><p class="muted" style="margin:0;font-size:.9rem">ここで 変えた課題は 自動で 生徒に とどきます。このページを 生徒(保護者)と「共有」してください。生徒の練習記録は「記録」タブに とどきます。</p></div>`:`<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>課題を 生徒の 端末に わたす</b><p class="muted" style="margin:0;font-size:.85rem">せんせいの 端末で 作った課題を ファイルに して、生徒の 端末で 読みこみます(記録や コインは そのまま)。</p>
@@ -1354,6 +1359,11 @@ function tSettings(el){const a=S.assignment;
     $("#cfCopy",el).onclick=async()=>{const v=$("#cfLink",el).value;try{await navigator.clipboard.writeText(v);toast("リンクを コピーしました")}catch(e){$("#cfLink",el).select();toast("リンクを 長おしして コピーしてください")}};
     $("#cfNewCode",el).onclick=async()=>{if(!confirm("前の リンクは 使えなく なります。作りなおしますか?"))return;try{const c=await CF.newClassCode();$("#cfLink",el).value=CF.studentLink(c);toast("あたらしい リンクを 作りました")}catch(e){toast("作れませんでした。通信を確認してください")}};
     $("#cfPwGo",el).onclick=async()=>{const v=$("#cfNewPw",el).value;if(v.length<6)return toast("6文字以上に してください");try{await CF.changePassword(v);$("#cfNewPw",el).value="";toast("パスワードを 変えました")}catch(e){toast("変えられませんでした")}};
+    $("#cfQr",el).onclick=async()=>{const box=$("#cfQrBox",el);box.innerHTML='<div class="muted">つくっています…</div>';
+      try{if(!window.qrcode)await new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+        const q=qrcode(0,"M");q.addData($("#cfLink",el).value);q.make();const url=q.createDataURL(10,4);
+        box.innerHTML=`<img src="${url}" alt="生徒用リンクの QRコード" style="width:min(280px,80vw);image-rendering:pixelated;border:2px solid var(--line);border-radius:12px"><div><a class="btn small" href="${url}" download="melo-piano-qr.gif" style="display:inline-block;margin-top:8px">QRコードを 保存</a></div><div class="muted" style="font-size:.8rem">生徒の カメラで よみとると この リンクが ひらきます。</div>`}
+      catch(e){box.innerHTML='<div class="muted">QRコードを つくれませんでした。通信を確認してください</div>'}};
     $("#cfOut",el).onclick=()=>{if(confirm("この 端末で ログアウトしますか?"))CF.logout()}}
   if($("#exp",el))$("#exp",el).onclick=()=>{const data=JSON.stringify({type:"meloPiano-assignment",assignment:a,customRhythms:S.customRhythms});const blob=new Blob([data],{type:"application/json"});const u=URL.createObjectURL(blob);const l=document.createElement("a");l.href=u;l.download=`piano-kadai-${dayKey()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("ファイルを 保存しました")};
   if($("#imp",el))$("#imp",el).onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.type!=="meloPiano-assignment")throw 0;S.assignment={...defaultState().assignment,...d.assignment};S.customRhythms=d.customRhythms||[];save();toast("課題を 読みこみました");renderTeacher()}).catch(()=>toast("このファイルは 読みこめません"))};
