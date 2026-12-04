@@ -851,13 +851,15 @@ async function renderCfLogin(){const CF=window.MELO_CF;if(!CF)return go("home");
   $(".card",app).outerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:10px" data-raw>
     <b>${setup?"はじめに 先生の パスワードを 決めてください":"先生の パスワードを 入れてください"}</b>
     ${setup?`<p class="muted" style="margin:0;font-size:.9rem">この サイトを はじめて 開いた 先生が パスワードを 決めます(6文字以上)。あとから 設定で 変えられます。</p>`:""}
-    <input id="cfPw" type="password" autocomplete="${setup?"new-password":"current-password"}" placeholder="パスワード" style="font-size:1.1rem">
-    ${setup?`<input id="cfPw2" type="password" autocomplete="new-password" placeholder="もう一度 入れる" style="font-size:1.1rem">`:""}
+    <input id="cfPw" type="password" autocomplete="${setup?"new-password":"current-password"}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="パスワード(半角)" style="font-size:1.1rem">
+    ${setup?`<input id="cfPw2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="もう一度 入れる" style="font-size:1.1rem">`:""}
+    <label class="row" style="gap:8px;font-size:.9rem;cursor:pointer"><input type="checkbox" id="cfShow" style="width:auto"> 入れた文字を 見る</label>
     <button class="btn" id="cfGo">${setup?"パスワードを 決めて はじめる":"ログイン"}</button><div class="muted" id="cfMsg" style="font-size:.85rem"></div></div>`;
   const pw=$("#cfPw"),msg=$("#cfMsg");pw.focus();
+  $("#cfShow").onchange=e=>app.querySelectorAll("#cfPw,#cfPw2").forEach(i=>i.type=e.target.checked?"text":"password");
   const goLogin=async()=>{const v=pw.value;if(setup){if(v.length<6){msg.textContent="6文字以上に してください";return}if(v!==$("#cfPw2").value){msg.textContent="2回の パスワードが ちがいます";return}}
     $("#cfGo").disabled=true;msg.textContent="確認中…";
-    try{await CF.login(v,setup);location.replace(location.pathname+"?t=1")}catch(e){$("#cfGo").disabled=false;msg.textContent=e.status===403?"パスワードが ちがいます":e.code==="already_set"?"もう パスワードが 決まっています。ページを 開きなおしてください":"ログインできませんでした。通信を確認してください"}};
+    try{await CF.login(v,setup);location.replace(location.pathname+"?t=1")}catch(e){$("#cfGo").disabled=false;msg.textContent=e.status===403?"パスワードが ちがいます。大文字・小文字や 半角か どうかを「入れた文字を 見る」で 確かめてください":e.code==="already_set"?"もう パスワードが 決まっています。ページを 開きなおしてください":"ログインできませんでした。通信を確認してください"}};
   $("#cfGo").onclick=goLogin;app.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")goLogin()})}
 
 /* ================= メッセージ (せんせい ⇄ せいと) ================= */

@@ -27,6 +27,7 @@ const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 async function meta(db, k) { const r = await db.prepare("SELECT v FROM meta WHERE k=?").bind(k).first(); return r ? r.v : null; }
 async function setMeta(db, k, v) { await db.prepare("INSERT INTO meta (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, v).run(); }
 
+const norm = (pw) => String(pw || "").normalize("NFKC").replace(/\s+/g, "");
 async function pbkdf2(pw, salt) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
   return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256));
@@ -63,9 +64,9 @@ export async function onRequest({ request, env, params }) {
     if (route === "setup" && m === "POST") {
       if (await meta(db, "pw")) return err("already_set", 409);
       const { password } = await request.json();
-      if (!password || String(password).length < 6) return err("short", 400);
+      if (!password || norm(password).length < 6) return err("short", 400);
       const salt = rand(16);
-      await setMeta(db, "pw", salt + ":" + (await pbkdf2(String(password), salt)));
+      await setMeta(db, "pw", salt + ":" + (await pbkdf2(norm(password), salt)));
       if (!(await meta(db, "classcode"))) await setMeta(db, "classcode", rand(8));
       return json({ token: await makeToken(db), classCode: await meta(db, "classcode") });
     }
@@ -73,7 +74,9 @@ export async function onRequest({ request, env, params }) {
       const { password } = await request.json(), stored = await meta(db, "pw");
       if (!stored) return err("not_set", 409);
       const [salt, hash] = stored.split(":");
-      if ((await pbkdf2(String(password || ""), salt)) !== hash) { await new Promise((r) => setTimeout(r, 800)); return err("wrong", 403); }
+      const tries = [...new Set([String(password || ""), norm(password)])];
+      let ok = false; for (const t of tries) if ((await pbkdf2(t, salt)) === hash) { ok = true; break; }
+      if (!ok) { await new Promise((r) => setTimeout(r, 800)); return err("wrong", 403); }
       return json({ token: await makeToken(db), classCode: await meta(db, "classcode") });
     }
 
@@ -85,8 +88,8 @@ export async function onRequest({ request, env, params }) {
       const body = await request.json();
       if (body.action === "newClassCode") { const c = rand(8); await setMeta(db, "classcode", c); return json({ classCode: c }); }
       if (body.action === "password") {
-        if (!body.password || String(body.password).length < 6) return err("short", 400);
-        const salt = rand(16); await setMeta(db, "pw", salt + ":" + (await pbkdf2(String(body.password), salt)));
+        if (!body.password || norm(body.password).length < 6) return err("short", 400);
+        const salt = rand(16); await setMeta(db, "pw", salt + ":" + (await pbkdf2(norm(body.password), salt)));
         await setMeta(db, "tokgen", String(Date.now())); // logs out every other device
         return json({ token: await makeToken(db) });
       }
