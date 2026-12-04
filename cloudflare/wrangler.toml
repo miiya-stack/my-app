@@ -5,4 +5,4 @@ compatibility_date = "2024-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "melo-piano"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c43c2345-c9f0-42bc-a8c8-52446e60c5ca"

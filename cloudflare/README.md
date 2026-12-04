@@ -8,12 +8,15 @@ claude.ai版と同じアプリを Cloudflare Pages で公開し、課題・記�
 - `deploy.py` … D1・Pagesプロジェクトを(なければ)作って公開する。
 
 ## つかいかた
-1. 先生: `https://melo-piano.pages.dev/?sensei` を開き、はじめてのときはパスワードを決める。
+1. 先生: `https://melo-piano.<サブドメイン>.workers.dev/?sensei` を開き、はじめてのときはパスワードを決める。
 2. 先生用ページ →「課題・設定」→「生徒に おくる リンク」をコピーして生徒に送る。
 3. 生徒: そのリンクで開く(端末に記憶されるので、次からはふつうに開いてよい)。
 
 ## 公開(デプロイ)
+1つの Worker(`worker.js`: ページ・API・アップロードファイル)として公開します。
 ```
-python3 cloudflare/deploy.py
+python3 cloudflare/deploy_worker.py
 ```
-Cloudflare API トークン(権限: Account › Cloudflare Pages › Edit, Account › D1 › Edit)が必要です。
+Cloudflare API トークン(権限: アカウント › Workers スクリプト › 編集, アカウント › D1 › 編集)が必要です。
+`deploy.py`(Pages 版)は、トークンを差し替えるプロキシの中ではファイルのアップロードができないため使っていません。
+ローカルで試す: `python3 cloudflare/deploy_worker.py --stage && cd cloudflare/.worker && npx wrangler dev`
