@@ -110,6 +110,13 @@ h1,h2,h3{margin:0;font-weight:800;text-wrap:balance;line-height:1.3}
 .bar.sun>i{background:var(--sun)}
 
 .teacher-note{display:flex;gap:12px;align-items:flex-start}
+.chat-btn{display:flex;gap:12px;align-items:center;width:100%;font:inherit;color:inherit;cursor:pointer;border-color:#BFE3FF;background:#F3F9FF}
+.chat-btn .ic{width:40px;height:40px;border-radius:50%;background:#BFE3FF;border:2px solid #4A3B34;display:grid;place-items:center;font-size:1.2rem;flex:none}
+.badge{background:var(--coral);color:#fff;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.9rem}.badge.sm{font-size:.75rem;padding:1px 6px}
+.chatbox{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto}
+.cmsg{display:flex;flex-direction:column;max-width:85%}.cmsg.me{align-self:flex-end;align-items:flex-end}.cmsg.them{align-self:flex-start}
+.cmsg .cb{padding:10px 14px;border-radius:18px;border:2px solid var(--line);background:var(--surface);white-space:pre-wrap;word-break:break-word}
+.cmsg.me .cb{background:#DDF1FF;border-color:#BFE3FF}.cmsg .ct{font-size:.72rem;color:var(--muted);margin:2px 6px}
 .song-save{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-top:10px;border-top:2px dashed var(--line)}
 .song-save .btn{font-size:1.05rem}
 .excorner{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:10px}
@@ -422,7 +429,7 @@ function sampleSong(){return {id:"s-sample",title:"きらきらぼし(サンプ�
   strokes:[{color:"#FF6457",w:6,pts:[[520,96],[560,80],[620,78],[680,90]]}],
   checklist:["てくびを さげない","1しょうせつずつ ゆっくり かぞえる","2ぶおんぷは しっかり のばす"],goalMin:10}}
 function defaultState(){return{
-  pin:null,studentName:"",nameAt:0,
+  pin:null,studentName:"",nameAt:0,chat:[],chatSeen:0,chatSeenT:{},
   assignment:{id:uid(),startedAt:dayKey(),message:"こんしゅうは トおんきごうの ド〜ソ と、4ぶおんぷ・2ぶおんぷの リズムを がんばろう!",
     notes:["treble:C4","treble:D4","treble:E4","treble:F4","treble:G4"],notesCount:10,answerMode:"selected",staffView:"single",order:["notes","rhythm","finger","songs"],
     rhythms:[],rhythmCorners:{qh:true,eq:true,eqh:true,rest:true,orig:true},bpm:80,metronome:true,
@@ -657,7 +664,7 @@ function setNav(name){$$("#nav button").forEach(b=>b.classList.toggle("on",b.dat
 $$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
 let cleanup=null;
 let curArg;function go(name,arg){curScreen=name;curArg=arg;if(cleanup){cleanup();cleanup=null}removeFeedback();window.scrollTo(0,0);setNav(name);
-  ({home:renderHome,finger:startFinger,fingerList:renderFingerList,fingerPlay:renderFingerPlay,notes:startNotes,rhythm:renderRhythmList,rhythmPlay:renderRhythmPlay,rhythmCorner:renderRhythmCorner,cfLogin:renderCfLogin,songs:renderSongList,song:renderSong,shop:renderShop,teacher:renderTeacherGate,teacherMain:renderTeacher}[name])(arg)}
+  ({home:renderHome,finger:startFinger,fingerList:renderFingerList,fingerPlay:renderFingerPlay,notes:startNotes,rhythm:renderRhythmList,rhythmPlay:renderRhythmPlay,rhythmCorner:renderRhythmCorner,cfLogin:renderCfLogin,chat:renderChat,songs:renderSongList,song:renderSong,shop:renderShop,teacher:renderTeacherGate,teacherMain:renderTeacher}[name])(arg)}
 function topbar(){return `<div class="topbar"><div class="brand"><span style="width:36px;height:36px;display:block">${mascotSVG(mood())}</span>メロのピアノ</div><div class="stats"><span class="stat flame ${practicedToday()?"":"off"}" title="れんぞく日数">${IC.flame}${shownStreak()}</span><span class="stat" title="コイン">${IC.coin}<span id="coinN">${P().coins}</span></span>${sndBtn()}</div></div>`}
 function removeFeedback(){$$(".feedback,.modal").forEach(e=>e.remove())}
 
@@ -743,6 +750,23 @@ async function renderCfLogin(){const CF=window.MELO_CF;if(!CF)return go("home");
     try{await CF.login(v,setup);location.replace(location.pathname+"?t=1")}catch(e){$("#cfGo").disabled=false;msg.textContent=e.status===403?"パスワードが ちがいます":e.code==="already_set"?"もう パスワードが 決まっています。ページを 開きなおしてください":"ログインできませんでした。通信を確認してください"}};
   $("#cfGo").onclick=goLogin;app.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")goLogin()})}
 
+/* ================= メッセージ (せんせい ⇄ せいと) ================= */
+const mergeChat=(a,b)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{if(x&&x.id&&x.text)m.set(x.id,x)});return [...m.values()].sort((x,y)=>x.at-y.at).slice(-150)};
+const chatUnread=()=>(S.chat||[]).filter(m=>m.from==="t"&&m.at>(S.chatSeen||0)).length;
+const canChat=()=>C.on&&!C.teacher&&!!C.uid;
+function chatTime(at){const d=new Date(at),n=new Date();return (d.toDateString()===n.toDateString()?"":`${d.getMonth()+1}/${d.getDate()} `)+`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`}
+function chatHTML(list,me){return list.length?list.map(m=>`<div class="cmsg ${m.from===me?"me":"them"}"><div class="cb" data-raw>${esc(m.text)}</div><div class="ct">${m.from==="t"?"せんせい":"せいと"}・${chatTime(m.at)}</div></div>`).join(""):`<div class="muted" style="text-align:center;padding:14px 0">まだ メッセージは ないよ</div>`}
+function renderChat(){if(!canChat())return go("home");
+  S.chatSeen=Date.now();save();
+  app.innerHTML=`<section class="screen narrow">${backBar("せんせいに メッセージ")}
+   <div class="card chatbox" id="chatList">${chatHTML(S.chat||[],"s")}</div>
+   <div class="card" style="display:flex;flex-direction:column;gap:8px"><label class="label" for="chatIn">せんせいに おくる メッセージ</label>
+    <textarea id="chatIn" rows="3" maxlength="200" placeholder="れい: きょうは 3かい ひけたよ! / ここが むずかしいです"></textarea>
+    <button class="btn" id="chatSend">おくる</button><div class="muted" style="font-size:.8rem">せんせいが よむと へんじが ここに とどくよ。</div></div></section>`;
+  bindBack();const box=$("#chatList");box.scrollTop=box.scrollHeight;
+  $("#chatSend").onclick=()=>{const t=$("#chatIn").value.trim().slice(0,200);if(!t)return $("#chatIn").focus();
+    S.chat=mergeChat(S.chat,[{id:uid(),from:"s",text:t,at:Date.now()}]);save();clearTimeout(C.progT);pushProgress();sfx&&sfx("ok");toast("せんせいに おくったよ!");renderChat()}}
+
 /* ================= HOME ================= */
 const LESSON_NAMES={notes:"がくふを よもう(音符)",rhythm:"リズムうち",finger:"ゆびばんごう(指番号)",songs:"きょくの れんしゅう(曲)"};
 function lessonOrder(){const o=(S.assignment.order||[]).filter(k=>LESSON_NAMES[k]);Object.keys(LESSON_NAMES).forEach(k=>{if(!o.includes(k))o.push(k)});return o}
@@ -757,8 +781,8 @@ function renderHome(){const m=mood(),eq=P().equip,a=S.assignment,w=weekly(),toda
   ${!window.MELO_CF&&IN_ARTIFACT&&C.checked&&!C.on?`<div class="card" style="background:#FFF6E0;border-color:#F2D9A6"><b>ログインすると、せんせいの かだいが とどくよ</b><div class="muted" style="font-size:.85rem">いまは この たんまつ だけの れんしゅうに なっています。claude.ai に ログインして ひらきなおしてね。</div></div>`:""}
   <div class="home-top"><div class="mascot-card ${m==="angry"?"bg-angry":eq.bg}"><div class="mascot ${m}">${mascotSVG(m)}</div><div class="bubble">${callName()?esc(moodText()).split(esc(callName())).join(`<span data-raw>${esc(callName())}</span>`):esc(moodText())}</div></div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:1rem">こんしゅうの れんしゅう</h2><span class="label">ベスト ${P().best}日れんぞく</span></div><div class="week" style="margin-top:10px">${days}</div></div></div>
-  ${!a.message&&C.on&&C.teacher?`<button class="card teacher-note msg-add" id="msgEdit" data-raw><div class="av">先</div><div style="text-align:left"><b>せんせいからの メッセージを 書く</b><div class="muted" style="font-size:.85rem">生徒の ホームの ここに 出ます(先生だけに 見えるボタン)</div></div></button>`:""}
-  ${a.message?`<div class="card teacher-note"><div class="av">先</div><div style="flex:1"><div class="label">せんせいから${C.on&&!C.teacher?(C.loaded?"・さいしんの課題":"・せつぞく中…"):""}</div><div data-raw>${esc(a.message)}</div>${C.on&&C.teacher?`<button class="btn ghost small" id="msgEdit" style="margin-top:8px" data-raw>✏ 書きなおす</button>`:""}</div></div>`:""}
+  ${canChat()?`<button class="card chat-btn" id="toChat"><span class="ic">✉</span><span style="flex:1;text-align:left"><b>せんせいに メッセージを おくる</b><span class="muted" style="display:block;font-size:.85rem">${chatUnread()?`せんせいから へんじが ${chatUnread()}こ きているよ!`:"しつもんや できたことを つたえよう"}</span></span>${chatUnread()?`<span class="badge">${chatUnread()}</span>`:""}</button>`:""}
+  ${a.message?`<div class="card teacher-note"><div class="av">先</div><div style="flex:1"><div class="label">せんせいから${C.on&&!C.teacher?(C.loaded?"・さいしんの課題":"・せつぞく中…"):""}</div><div data-raw>${esc(a.message)}</div></div></div>`:""}
   <div class="lessons">
    <button class="lesson" data-l="notes"><span class="ic" style="background:#D6ECFF">${IC.note}</span><span><h3>がくふを よもう</h3><span class="sub">${a.staffView==="grand"?"大譜表・":""}${a.notes.length}この おんぷ・${a.notesCount}もん</span><div class="bar"><i style="width:${pct(w.notes,G.notes)}%"></i></div><span class="sub">こんしゅう ${w.notes}/${G.notes}かい</span></span><span class="check ${today.notesS?"on":""}">${today.notesS?IC.check:""}</span></button>
    <button class="lesson" data-l="rhythm"><span class="ic" style="background:#FFF0CC">${IC.drum}</span><span><h3>リズムうち</h3><span class="sub">${cornersOn().length}コーナー・テンポ ${a.bpm}</span><div class="bar"><i style="width:${pct(w.rhythm,G.rhythm)}%"></i></div><span class="sub">こんしゅう ${w.rhythm}/${G.rhythm}クリア</span></span><span class="check ${today.rhythm?"on":""}">${today.rhythm?IC.check:""}</span></button>
@@ -769,8 +793,8 @@ function renderHome(){const m=mood(),eq=P().equip,a=S.assignment,w=weekly(),toda
   ${window.MELO_CF&&C.checked&&!C.teacher?`<div style="text-align:center"><button class="linkbtn" id="cfLogin">せんせいの ログイン</button></div>`:""}
   </section>`;
   $$(".lesson").forEach(b=>b.onclick=()=>{ac();go(b.dataset.l)});
+  {const tc=$("#toChat");if(tc)tc.onclick=()=>go("chat")}
   {const lb=$("#cfLogin");if(lb)lb.onclick=()=>go("cfLogin")}
-  {const me=$("#msgEdit");if(me)me.onclick=async()=>{msgFocus=true;go("teacher");if(C.on&&C.teacher&&!editable())await switchTarget("common")}}
   $("#nmEdit").onclick=()=>{const h=$("#nmHost");if(h.innerHTML){h.innerHTML="";return}inlineForm(h,"メロに よんで ほしい なまえ",callName(),v=>{setMyName(v);renderHome()},()=>{});const i=$("#iff",h);i.maxLength=12;i.setAttribute("data-raw","")};
   {const box=$(".lessons");lessonOrder().forEach(k=>{const el=box.querySelector(`[data-l="${k}"]`);if(el)box.appendChild(el)})}
   const c=$("#claim");if(c)c.onclick=()=>{w.claimed=true;P().coins+=30;save();sfx("win");confetti();toast("たからばこから コイン30まい!");renderHome()}}
@@ -1104,7 +1128,8 @@ function renderTeacherGate(){if(!teacherAllowed()){toast("せんせい用ペー�
       else if(code===S.pin){teacherOK=true;go("teacherMain")}else{code="";sfx("ng");draw("暗証番号が ちがいます")}},150)}
   draw()}
 function renderTeacher(){setNav("teacher");const a=S.assignment;
-  const tabs=[["notes","音符"],["rhythm","リズム"],["finger","指番号"],["song","曲"],["record","記録"],["settings","課題・設定"]];
+  const unread=C.on&&C.teacher&&C.students?C.students.reduce((n,x)=>n+stuUnread(x),0):0;
+  const tabs=[["notes","音符"],["rhythm","リズム"],["finger","指番号"],["song","曲"],["record",unread?`記録・✉${unread}`:"記録"],["settings","課題・設定"]];
   app.innerHTML=`<section class="screen"><div class="row" style="justify-content:space-between"><h2>せんせい用ページ</h2>${C.on?`<span class="stat" id="syncPill" style="font-size:.8rem"></span>`:`<button class="btn ghost small" id="lock">とじる</button>`}</div>
    ${C.on&&C.teacher?targetBar():""}${!C.on||editable()?msgCard():""}<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-t="${k}" class="${tTab===k?"on":""}">${l}</button>`).join("")}</div><div id="tb" class="screen"></div></section>`;
   const lk=$("#lock");if(lk)lk.onclick=()=>{teacherOK=false;go("home")};syncPill();
@@ -1324,13 +1349,21 @@ function tSong(el){const a=S.assignment;let cur=a.songs[0]?.id,mode="pin",color=
   const end=()=>{if(!drawing)return;if(drawing.pts.length>1){song.strokes.push({color:drawing.color,w:drawing.w,pts:drawing.pts.filter((p,i)=>i%2===0||i===drawing.pts.length-1)});save()}drawing=null};
   sb.addEventListener("pointerup",end);sb.addEventListener("pointercancel",end)}
   draw()}
+const stuUnread=st=>(st.chat||[]).filter(m=>m.from==="s"&&m.at>((S.chatSeenT||{})[st.id]||0)).length;
+function teacherChatCard(st){return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>✉ ${esc(C.names[st.id]||"生徒")}さんとの メッセージ</b>
+   <div class="chatbox" id="tChat">${chatHTML(st.chat||[],"t")}</div>
+   <textarea id="tChatIn" rows="2" maxlength="200" placeholder="へんじを 書く"></textarea><button class="btn small" id="tChatSend">へんじを おくる</button></div>`}
+function bindTeacherChat(el,st,redraw){const box=$("#tChat",el);if(box)box.scrollTop=box.scrollHeight;(S.chatSeenT||(S.chatSeenT={}))[st.id]=Date.now();saveLocal();
+  $("#tChatSend",el).onclick=async()=>{const t=$("#tChatIn",el).value.trim().slice(0,200);if(!t)return $("#tChatIn",el).focus();const msg={id:uid(),from:"t",text:t,at:Date.now()};
+    try{const ref=C.db.doc("progress/"+st.id),cur=await ref.get(),d=cur.exists?cur.data():{};const chat=mergeChat(d.chat,[msg]);await ref.set({...d,chat});st.chat=chat;toast("へんじを おくりました");redraw()}catch(e){toast("おくれませんでした。通信を確認してください")}}}
 function tRecord(el){if(C.on&&C.teacher)return tRecordCloud(el);tRecordBody(el)}
 function tRecordCloud(el){watchStudents(()=>{const list=C.students;
   if(!list){el.innerHTML=`<div class="card muted">生徒の記録を よみこみ中…</div>`;return}
   if(!list.length){el.innerHTML=`<div class="card"><b>まだ 生徒の記録が ありません</b><p class="muted" style="margin:6px 0 0">このページを 生徒と共有して、生徒が 練習すると ここに 記録が とどきます。</p></div>`;return}
   if(C.target!=="common")C.stuSel=C.target;if(!list.some(s=>s.id===C.stuSel))C.stuSel=list[0].id;
   const st=list.find(s=>s.id===C.stuSel);
-  el.innerHTML=`<div class="card"><div class="label">生徒を えらぶ</div><div class="row" style="margin-top:8px">${list.map(s=>`<button class="btn small ${s.id===C.stuSel?"":"ghost"}" data-stu="${s.id}">${esc(C.names[s.id]||"生徒")}</button>`).join("")}</div><div class="row" style="margin-top:10px;gap:6px;align-items:center"><span class="label">メロが よぶ なまえ</span><input id="stuNick" value="${esc(st.nick||C.acct[st.id]||"")}" maxlength="12" style="flex:1;min-width:7em"><button class="btn small" id="stuNickOk">変更</button></div><div class="muted" style="font-size:.8rem;margin-top:4px">${C.acct[st.id]?`アカウント名: ${esc(C.acct[st.id])}・`:""}生徒が 自分で 変えることも できます(あとから 変えた ほうが 使われます)</div><div class="muted" style="font-size:.8rem;margin-top:6px">さいごの 更新: ${st.updatedAt?new Date(st.updatedAt).toLocaleString("ja-JP"):"-"}</div></div><div id="stuRec" class="screen"></div>`;
+  el.innerHTML=`<div class="card"><div class="label">生徒を えらぶ</div><div class="row" style="margin-top:8px">${list.map(s=>`<button class="btn small ${s.id===C.stuSel?"":"ghost"}" data-stu="${s.id}">${esc(C.names[s.id]||"生徒")}${stuUnread(s)?` <span class="badge sm">✉${stuUnread(s)}</span>`:""}</button>`).join("")}</div><div class="row" style="margin-top:10px;gap:6px;align-items:center"><span class="label">メロが よぶ なまえ</span><input id="stuNick" value="${esc(st.nick||C.acct[st.id]||"")}" maxlength="12" style="flex:1;min-width:7em"><button class="btn small" id="stuNickOk">変更</button></div><div class="muted" style="font-size:.8rem;margin-top:4px">${C.acct[st.id]?`アカウント名: ${esc(C.acct[st.id])}・`:""}生徒が 自分で 変えることも できます(あとから 変えた ほうが 使われます)</div><div class="muted" style="font-size:.8rem;margin-top:6px">さいごの 更新: ${st.updatedAt?new Date(st.updatedAt).toLocaleString("ja-JP"):"-"}</div></div>${teacherChatCard(st)}<div id="stuRec" class="screen"></div>`;
+  bindTeacherChat(el,st,()=>tRecordCloud(el));
   $("#stuNickOk",el).onclick=async()=>{const v=$("#stuNick",el).value.trim().slice(0,12);if(!v)return $("#stuNick",el).focus();
     try{const ref=C.db.doc("progress/"+st.id),cur=await ref.get(),d=cur.exists?cur.data():{};const at=Date.now();C.myNickAt[st.id]=at;await ref.set({...d,nick:v,nickAt:at});st.nick=v;C.names[st.id]=v;toast(`なまえを「${v}」に 変更しました`);tRecordCloud(el)}catch(e){toast("変更できませんでした。通信を確認してください")}};
   $$("[data-stu]",el).forEach(b=>b.onclick=()=>{C.stuSel=b.dataset.stu;if(C.target!=="common")switchTarget(b.dataset.stu);else tRecordCloud(el)});
@@ -1484,7 +1517,7 @@ function imgSrc(song){return song.assetId?"/_blob/"+song.assetId:song.image}
 /* opened inside the claude.ai viewer (shared link) vs. index.html opened directly */
 const IN_ARTIFACT=!!(window.claude&&typeof window.claude.use==="function");
 const teacherAllowed=()=>IN_ARTIFACT?(C.on&&C.teacher):true;
-const C={checked:false,on:false,db:null,user:null,assets:null,teacher:false,uid:null,myName:"",acct:{},nicks:{},myNickAt:{},loaded:false,status:"local",
+const C={checked:false,on:false,db:null,user:null,assets:null,teacher:false,uid:null,myName:"",acct:{},nicks:{},myNickAt:{},chatLast:{},loaded:false,status:"local",
   target:"common",common:null,indiv:{},mine:null,lastA:{},lastEff:"",lastP:"",pushT:0,pushing:false,again:false,progT:0,
   students:null,stuUnsub:null,stuSel:null,names:{},sig:"",confirmDel:false,initAt:0};
 const pickA=d=>d?JSON.stringify({assignment:d.assignment,customRhythms:d.customRhythms||[]}):"";
@@ -1503,10 +1536,12 @@ async function pushAssignment(){clearTimeout(C.pushT);C.pushT=0;if(C.pushing){C.
   C.pushing=false;syncPill();if(C.again){C.again=false;pushAssignment()}}
 async function flushPush(){if(C.pushT)await pushAssignment();while(C.pushing)await new Promise(r=>setTimeout(r,80))}
 function setMyName(v){S.studentName=String(v||"").trim().slice(0,12);S.nameAt=Date.now();save();if(C.on&&C.uid&&!C.teacher){clearTimeout(C.progT);pushProgress()}}
+function takeChat(list){const before=new Set((S.chat||[]).map(m=>m.id)),fresh=(list||[]).filter(m=>!before.has(m.id));if(!fresh.length)return false;
+  S.chat=mergeChat(S.chat,list);saveLocal();if(fresh.some(m=>m.from==="t")){if(curScreen==="chat")renderChat();else{toast("せんせいから メッセージが とどいたよ!");refreshScreen()}}return true}
 function takeNick(d){if(d&&d.nick!=null&&(d.nickAt||0)>(S.nameAt||0)){S.studentName=d.nick;S.nameAt=d.nickAt;saveLocal();return true}return false}
 async function pushProgress(){if(C.pushing)return(C.progT=setTimeout(pushProgress,1500));C.pushing=true;const j=JSON.stringify(S.p);
-  try{try{const cur=await C.db.doc("progress/"+C.uid).get();if(cur.exists&&takeNick(cur.data()))refreshScreen()}catch(e){}
-    await C.db.doc("progress/"+C.uid).set({p:JSON.parse(j),updatedAt:Date.now(),nick:S.studentName||"",nickAt:S.nameAt||0});C.lastP=j;S.pAt=Date.now();saveLocal()}catch(e){}
+  try{try{const cur=await C.db.doc("progress/"+C.uid).get();if(cur.exists){const d=cur.data();if(takeNick(d))refreshScreen();if(d.chat)takeChat(d.chat)}}catch(e){}
+    await C.db.doc("progress/"+C.uid).set({p:JSON.parse(j),updatedAt:Date.now(),nick:S.studentName||"",nickAt:S.nameAt||0,chat:S.chat||[]});C.lastP=j;S.pAt=Date.now();saveLocal()}catch(e){}
   C.pushing=false}
 function syncPill(){const el=$("#syncPill");if(!el)return;const t={ok:["var(--grass)","生徒に とどいています"],sending:["var(--sun-deep)","生徒に おくっています…"],err:["var(--coral)","送信エラー"],wait:["var(--muted)","接続中…"],local:["var(--muted)","この端末だけ"]}[C.status]||["var(--muted)",""];
   el.innerHTML=`<i style="width:10px;height:10px;border-radius:50%;background:${t[0]};display:inline-block"></i>${t[1]}`}
@@ -1514,7 +1549,7 @@ let curScreen="home";
 const onTeacher=()=>curScreen==="teacher"||curScreen==="teacherMain";
 function refreshScreen(){if(curScreen==="home")renderHome();else if(curScreen==="teacher"&&!teacherOK)renderTeacherGate();setNav(curScreen==="teacherMain"?"teacher":curScreen)}
 /* teacher: redraw when the student list or the set of own assignments changes, but never while typing */
-function teacherSoft(){if(!onTeacher()||!teacherOK)return;const sig=(C.students||[]).map(x=>x.id).join()+"|"+Object.keys(C.indiv).join()+"|"+Object.values(C.names).join();
+function teacherSoft(){if(!onTeacher()||!teacherOK)return;const sig=(C.students||[]).map(x=>x.id+":"+((x.chat||[]).length)).join()+"|"+Object.keys(C.indiv).join()+"|"+Object.values(C.names).join();
   if(sig===C.sig&&tTab!=="record")return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;C.sig=sig;renderTeacher()}
 /* student: use own assignment if the teacher made one, else the common one */
 function studentApply(){const eff=C.mine||C.common;if(!eff)return;const j=pickA(eff);if(j===C.lastEff)return;C.lastEff=j;applyA(j);
@@ -1541,8 +1576,8 @@ async function initCloud(){const cl=window.claude;if(!cl||typeof cl.use!=="funct
     watchStudents(()=>{})}
   else if(C.uid){
     db.doc("assign/"+C.uid).onSnapshot(snap=>{if(snap.metadata.fromCache&&!snap.exists)return;C.mine=snap.exists?snap.data():null;studentApply()},()=>{});
-    db.doc("progress/"+C.uid).onSnapshot(snap=>{if(snap.exists&&takeNick(snap.data())){refreshScreen();toast(`なまえが「${S.studentName}」に なったよ`)}},()=>{});
-    try{const ps=await db.doc("progress/"+C.uid).get();if(ps.exists){const d=ps.data();takeNick(d);if(S.studentName&&(S.nameAt||0)>(d.nickAt||0))setTimeout(pushProgress,300);if((d.updatedAt||0)>(S.pAt||0)){S.p={...defaultState().p,...d.p};S.pAt=d.updatedAt;C.lastP=JSON.stringify(S.p);saveLocal();refreshScreen()}}else cloudAfterSave()}catch(e){}}
+    db.doc("progress/"+C.uid).onSnapshot(snap=>{if(!snap.exists)return;const d=snap.data();if(takeNick(d)){refreshScreen();toast(`なまえが「${S.studentName}」に なったよ`)}if(d.chat)takeChat(d.chat)},()=>{});
+    try{const ps=await db.doc("progress/"+C.uid).get();if(ps.exists){const d=ps.data();takeNick(d);if(d.chat)takeChat(d.chat);if(S.studentName&&(S.nameAt||0)>(d.nickAt||0))setTimeout(pushProgress,300);if((d.updatedAt||0)>(S.pAt||0)){S.p={...defaultState().p,...d.p};S.pAt=d.updatedAt;C.lastP=JSON.stringify(S.p);saveLocal();refreshScreen()}}else cloudAfterSave()}catch(e){}}
   refreshScreen()}
 function watchStudents(cb){if(C.stuUnsub){cb();return}C.students=null;
   C.stuUnsub=C.db.collection("progress").onSnapshot(async snap=>{const first=!C.students;C.students=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -1551,6 +1586,8 @@ function watchStudents(cb){if(C.stuUnsub){cb();return}C.students=null;
     try{const ps=C.user?await C.user.profiles(C.students.map(x=>x.id).filter(id=>!(id in C.acct))):{};Object.keys(ps||{}).forEach(id=>C.acct[id]=(ps[id]&&ps[id].name)||"")}catch(e){}
     C.students.forEach(x=>C.names[x.id]=x.nick||C.acct[x.id]||"生徒");
     if(!first&&changed.length)toast(`生徒が なまえを 登録しました: ${changed.join("、")}`);
+    {const newMsg=[];C.students.forEach(x=>{const last=(x.chat||[]).filter(m=>m.from==="s").reduce((t,m)=>Math.max(t,m.at),0);if(!first&&last>(C.chatLast[x.id]||0))newMsg.push(C.names[x.id]||"生徒");C.chatLast[x.id]=last});
+     if(newMsg.length)setTimeout(()=>toast(`✉ ${newMsg.join("、")}さんから メッセージが とどきました`),first?0:400)}
     teacherSoft()},()=>{C.students=[];C.stuUnsub=null});
   cb()}
 function targetBar(){const ids=[...new Set([...(C.students||[]).map(x=>x.id),...Object.keys(C.indiv)])],t=C.target,nm=stuName(t);

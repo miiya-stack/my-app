@@ -6,7 +6,7 @@
 import json, os, re, shutil, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.cloudflare.com/client/v4"
-NAME = "melo-piano"
+NAME = os.environ.get("MELO_NAME", "melo-piano")
 ACCT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "3cc6931646b1179d4670794d746c033e")
 TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN") or "proxy-injected"
 
