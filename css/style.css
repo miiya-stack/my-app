@@ -510,8 +510,9 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .vev.narrow.tiny { padding-top: 1px; }
 .vev.narrow.tiny .ttl { font-size: 13px; line-height: 1.15; }
 /* とても細い枠：予定名を縦書きに */
-.vev.vertical { padding: 3px 0 2px; flex-direction: row; justify-content: flex-start; align-items: stretch; }
+.vev.vertical { padding: 3px 0 0; flex-direction: row; justify-content: flex-start; align-items: stretch; }
 .vev.vertical > span { padding-left: 6px; padding-right: 2px; }
+/* 予定名は縦書き1列。入りきらない分は JS で短くしている */
 .vev.vertical .ttl {
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -520,13 +521,11 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   width: auto;
   max-width: 100%;
   overflow: hidden;
+  white-space: nowrap;
   font-size: 14px;
   line-height: 1.2;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
-.vev.vertical.tiny .ttl { font-size: 12px; line-height: 1.1; }
-/* 細い枠の縦書きは1列だけ。入りきらない分は「…」（押すと全部見られる） */
-.vev.vertical.one .ttl { white-space: nowrap; text-overflow: ellipsis; }
 .now {
   position: absolute;
   left: 0;
