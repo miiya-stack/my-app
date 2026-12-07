@@ -1,13 +1,13 @@
-/* やさしいパステル調の見た目 */
+/* やさしいパステル調＋クリーム色の紙のような見た目 */
 :root {
-  --bg: #fbf8fc;            /* 背景：ほんのりラベンダーの白 */
-  --paper: #ffffff;
+  --bg: #fdf8e8;            /* 背景：クリームイエローの紙の色 */
+  --paper: #fffdf4;
   --head: #f5eefb;          /* 上の帯 */
   --ink: #24202d;           /* 文字：やわらかい濃い紫グレー */
   --muted: #554d63;
   --faint: #6f6780;
-  --line: #e4dae9;
-  --line-strong: #c4b5cf;
+  --line: #e9dfc8;          /* 紙になじむ、あたたかい罫線 */
+  --line-strong: #cdbf9f;
   --rule: #b3a0d8;          /* 区切りの太線 */
   --primary: #cdbdf1;       /* ボタン：ラベンダー */
   --primary-ink: #2f2a3d;
@@ -16,7 +16,7 @@
   --danger: #b3304b;
   --sun: #b3304b;
   --sat: #2a62a0;
-  --today: #fff3d4;         /* 今日：パステルイエロー */
+  --today: #f1e8fb;         /* 今日：うすいラベンダー（クリームの上で目立つように） */
   --tint: 70%;              /* 予定の枠にパステル色をどれくらい塗るか */
   --edge: 62%;              /* 縁の線はパステル色より濃く（見分けやすく） */
   --radius: 12px;
@@ -365,10 +365,10 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   border-bottom: 2px solid var(--rule);
   -webkit-overflow-scrolling: touch;
 }
-.vert { min-width: calc(46px + var(--cols) * 92px); }
+.vert { min-width: var(--minw); }
 .vrow {
   display: grid;
-  grid-template-columns: 46px repeat(var(--cols), minmax(92px, 1fr));
+  grid-template-columns: var(--tpl);
 }
 .vhead {
   position: sticky;
@@ -463,7 +463,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   z-index: 0;
 }
 .vev > span { position: relative; z-index: 1; display: block; padding-left: 8px; overflow-wrap: anywhere; }
-.vev .t { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.3; }
+.vev .t { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; overflow: hidden; }
 .vev .ttl { font-size: 15px; line-height: 1.3; font-weight: 600; }
 .vev .w { font-size: 12px; color: var(--muted); }
 .vev.short { padding-top: 1px; }
@@ -475,6 +475,20 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .vev.duty .ttl { font-weight: 400; font-size: 13px; }
 .vev.duty b { font-weight: 700; }
 .vev.short .ttl { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+/* 重なって細くなった枠：予定名を優先して折り返す */
+.vev.narrow > span { padding-left: 6px; padding-right: 2px; }
+.vev.narrow .ttl {
+  flex: none; /* 予定名は縮めない（入りきらないときは下の時刻のほうを隠す） */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.vev.narrow .t { flex: none; margin-top: 2px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.vev.narrow.tiny { padding-top: 1px; }
+.vev.narrow.tiny .ttl { font-size: 13px; line-height: 1.15; }
 .now {
   position: absolute;
   left: 0;

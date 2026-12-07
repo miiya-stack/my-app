@@ -374,6 +374,14 @@ function layoutColumn(list) {
       it.lane = i;
     });
     group.forEach((it) => (it.lanes = lanes.length));
+    // 右どなりの列が同じ時間に空いていれば、そこまで枠を広げる
+    group.forEach((it) => {
+      it.span = 1;
+      for (let k = it.lane + 1; k < it.lanes; k++) {
+        if (group.some((o) => o.lane === k && o.s < it.en && it.s < o.en)) break;
+        it.span++;
+      }
+    });
     group = [];
   };
   items.forEach((it) => {
@@ -428,6 +436,7 @@ function renderDay() {
   const nowLine =
     ds === t && nowMin >= h0 * 60 && nowMin <= h1 * 60 ? `<div class="now" style="top:${px(nowMin)}px"></div>` : "";
 
+  const laneMax = []; // 人ごとの「いちばん多く重なった数」（列の幅を決める）
   const cols = state.members
     .map((m) => {
       // 送迎の担当：送りは開始時刻、迎えは終了時刻に30分の枠で表示
@@ -447,17 +456,32 @@ function renderDay() {
         ...evs.filter((e) => isTimed(e) && e.memberIds.includes(m.id)),
         ...duties.map((d) => ({ ...d.e, start: fromMin(d.at), end: fromMin(d.at + 30), duty: d })),
       ];
-      const blocks = layoutColumn(items)
-        .map(({ e, s, en, lane, lanes }) => {
+      const laid = layoutColumn(items);
+      laneMax.push(Math.max(1, ...laid.map((x) => x.lanes)));
+      const blocks = laid
+        .map(({ e, s, en, lane, lanes, span }) => {
           const top = px(s);
           const h = Math.max(px(en) - top, 24);
+          const pos = `top:${top}px;height:${h}px;left:calc(${lane} / ${lanes} * 100%);width:calc(${span} / ${lanes} * 100%)`;
           if (e.duty)
             return `<button type="button" class="vev duty short" data-ev="${esc(e.id)}"
-              style="top:${top}px;height:${h}px;left:calc(${lane} / ${lanes} * 100%);width:calc(100% / ${lanes})">
+              style="${pos}">
               <span class="ttl"><b>${e.duty.kind}</b> ${esc(e.duty.who)}</span></button>`;
           const others = e.memberIds.filter((id) => id !== m.id).map(memberById).filter(Boolean);
+          // 予定が重なって枠が細いときは、予定名を優先して折り返し、開始時刻だけを下に小さく出す
+          if (span < lanes) {
+            const tiny = h < 46;
+            // 予定名を優先：枠の高さいっぱいまで予定名を折り返す（時刻は余白があるときだけ見える）
+            const lines = tiny ? Math.max(1, Math.floor((h - 2) / 15)) : Math.max(1, Math.floor((h - 4) / 17.5));
+            return `<button type="button" class="vev narrow${tiny ? " tiny" : ""}" data-ev="${esc(e.id)}"
+              aria-label="${timeLabel(e)} ${esc(e.title)}"
+              style="${pos}">
+              <span class="ttl" style="-webkit-line-clamp:${lines}">${esc(e.title)}</span>${
+                tiny ? "" : `<span class="t">${e.start}〜</span>`
+              }</button>`;
+          }
           return `<button type="button" class="vev${h < 46 ? " short" : ""}" data-ev="${esc(e.id)}"
-              style="top:${top}px;height:${h}px;left:calc(${lane} / ${lanes} * 100%);width:calc(100% / ${lanes})">
+              style="${pos}">
               ${
                 h < 46
                   ? `<span class="ttl" title="${timeLabel(e)}">${esc(e.title)}</span>`
@@ -471,6 +495,11 @@ function renderDay() {
     })
     .join("");
 
+  // 予定が重なる人の列は、重なる数に合わせて広くする（画面に入りきらないときは横にスクロール）
+  const colMin = laneMax.map((n) => Math.max(92, n * 64));
+  const tpl = `46px ${colMin.map((w, i) => `minmax(${w}px, ${laneMax[i]}fr)`).join(" ")}`;
+  const minw = 46 + colMin.reduce((a, b) => a + b, 0);
+
   setMain(`
     <div class="day-nav">
       <button type="button" class="btn small" data-act="backMonth">‹ ${Number(ds.slice(5, 7))}月のカレンダー</button>
@@ -480,13 +509,19 @@ function renderDay() {
     </div>
     <h2 class="day-title${ds === t ? " is-today" : ""}">${fmtDate(ds)}${ds === t ? '<span class="tag">今日</span>' : ""}</h2>
     <div class="vwrap">
-      <div class="vert" style="--cols:${state.members.length}; --hour:${HOUR_PX}px">
+      <div class="vert" style="--hour:${HOUR_PX}px; --tpl:${tpl}; --minw:${minw}px">
         <div class="vrow vhead"><div class="corner"></div>${head}</div>
         <div class="vrow vall"><div class="vlabel">終日</div>${allDay}</div>
         <div class="vrow vbody"><div class="vtimes" style="height:${height}px">${hours}</div>${cols}</div>
       </div>
     </div>
     <p class="hint center">空いている時間を押すと、その人のその時間に予定を書き込めます。</p>`);
+
+  // 細い枠で、予定名のあとに時刻が入りきらないときは時刻を隠す（半分だけ見えないように）
+  main.querySelectorAll(".vev.narrow .t").forEach((el) => {
+    const box = el.parentElement;
+    if (el.offsetTop + el.offsetHeight > box.clientHeight) el.hidden = true;
+  });
 }
 
 function openDay(ds) {
