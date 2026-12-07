@@ -525,9 +525,15 @@ function drum(when,len=.15,dest){const a=ac();if(!a)return;const t=when||a.curre
 /* soft chime: one sine, gentle attack and decay */
 function chime(freq,when,dur=.35,vol=.16){const a=ac();if(!a)return;const g=a.createGain(),o=a.createOscillator();o.type="sine";o.frequency.value=freq;
   g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.025);g.gain.exponentialRampToValueAtTime(0.0001,when+dur);o.connect(g);g.connect(master());o.start(when);o.stop(when+dur+.05)}
+/* ブー: two slightly detuned square waves (the beat makes the buzz) through a soft low-pass. Square harmonics
+   keep it audible on small phone speakers that cannot play the low fundamental */
+function buzz(t){const a=ac();const lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2400;lp.Q.value=.7;
+  const g=a.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.30,t+.015);g.gain.setValueAtTime(.30,t+.40);g.gain.exponentialRampToValueAtTime(0.0001,t+.55);
+  lp.connect(g);g.connect(master());[[196,.5],[207,.5]].forEach(([f,v])=>{const o=a.createOscillator(),og=a.createGain();o.type="square";o.frequency.value=f;og.gain.value=v;o.connect(og);og.connect(lp);o.start(t);o.stop(t+.6)})}
 function sfx(kind){const a=ac();if(!a)return;const t=a.currentTime;
   if(kind==="ok"){chime(784,t,.3);chime(1047,t+.12,.45)}                 // ピンポン (ソ→ド)
   else if(kind==="ng"){chime(392,t,.35,.13);chime(330,t+.16,.5,.12)}      // ぽわん (low, soft)
+  else if(kind==="buzz")buzz(t);                                         // ブー (wrong answer, clearly audible)
   else if(kind==="win"){[523,659,784,1047].forEach((f,i)=>chime(f,t+i*.12,.5,.14))}
   else if(kind==="coin"){chime(1319,t,.18,.12);chime(1760,t+.07,.3,.1)}}
 
@@ -816,7 +822,7 @@ let Q;
 function startNotes(){const a=S.assignment;if(!a.notes.length){app.innerHTML=`<section class="screen">${backBar("がくふを よもう")}<div class="card">せんせいが まだ おんぷを えらんでいません。</div></section>`;bindBack();return}
   const list=[];let last=null;for(let i=0;i<a.notesCount;i++){let n;do{n=a.notes[Math.floor(Math.random()*a.notes.length)]}while(a.notes.length>1&&n===last);list.push(n);last=n}
   let names=a.answerMode==="all"?LET:LET.filter(l=>a.notes.some(n=>n.split(":")[1][0]===l));if(names.length<3)names=LET;
-  Q={list,i:0,hearts:3,correct:0,names};renderQ()}
+  Q={list,i:0,hearts:3,correct:0,first:0,miss:0,tries:0,names};renderQ()}
 function renderQ(){const id=Q.list[Q.i],[clef,note]=id.split(":");
   app.innerHTML=`<section class="screen narrow"><div class="lesson-top"><button class="x" id="quit" aria-label="やめる">${IC.x}</button><div class="bar"><i style="width:${Q.i/Q.list.length*100}%"></i></div><div class="hearts">${[0,1,2].map(i=>i<Q.hearts?IC.heart:IC.heartOff).join("")}</div>${sndBtn()}</div>
   <div class="prompt">この おとは なに?</div><div class="label">${S.assignment.staffView==="grand"?"大譜表":CLEF[clef].jp+"きごう"}</div>
@@ -825,20 +831,30 @@ function renderQ(){const id=Q.list[Q.i],[clef,note]=id.split(":");
   $("#quit").onclick=()=>go("home");
   $$(".ans").forEach(b=>b.onclick=()=>answerQ(b))}
 function answerQ(btn){if($(".feedback"))return;const id=Q.list[Q.i],note=id.split(":")[1],ok=btn.dataset.a===note[0];
+  // a wrong answer is not counted: the same note comes again until it is answered right.
+  // 1st miss on a note: no hint, just try again. 2nd miss: the answer is shown, then the same note once more.
+  if(!ok){Q.tries++;Q.miss++;btn.classList.add("ng");Q.hearts--;sfx("buzz");$(".hearts").innerHTML=[0,1,2].map(i=>i<Q.hearts?IC.heart:IC.heartOff).join("");
+    const show=Q.hearts<=0||Q.tries>=2;$$(".ans").forEach(b=>{b.disabled=true;if(show&&b.dataset.a===note[0])b.classList.add("ok")});
+    if(show){const [clef]=id.split(":"),lo={label:SOL[note[0]],color:"#D8413A"};$(".staff-wrap").innerHTML=S.assignment.staffView==="grand"?grandSVG(clef,note,lo):staffSVG(clef,note,lo);setTimeout(()=>sayJa(SOL[note[0]]),650)}
+    const f=document.createElement("div");f.className="feedback ng";
+    f.innerHTML=`<div class="in"><h2>${Q.hearts<=0?"ざんねん…":show?"こたえは "+SOL[note[0]]+" だよ":"ちがうよ"}</h2>${Q.hearts>0?`<div style="font-weight:700;margin:-4px 0 10px">おなじ おとを もういちど!</div>`:""}<button class="btn red wide" id="next">${Q.hearts<=0?"おわる":"もういちど"}</button></div>`;
+    document.body.appendChild(f);$("#next").focus();
+    $("#next").onclick=()=>{f.remove();if(Q.hearts<=0)finishNotes();else renderQ()};return}
+  if(!Q.tries)Q.first++;Q.tries=0;
   $$(".ans").forEach(b=>{b.disabled=true;if(b.dataset.a===note[0])b.classList.add("ok")});
   // show the answer on the staff: the note's name right beside the notehead, then read it aloud
   {const [clef]=id.split(":"),lo={label:SOL[note[0]],color:ok?"#2A9958":"#D8413A"};$(".staff-wrap").innerHTML=S.assignment.staffView==="grand"?grandSVG(clef,note,lo):staffSVG(clef,note,lo)}
   setTimeout(()=>sayJa(SOL[note[0]]),ok?650:550);
-  if(ok){Q.correct++;tone(freqOf(note),0,.8);setTimeout(()=>sfx("ok"),300)}else{btn.classList.add("ng");Q.hearts--;sfx("ng");$(".hearts").innerHTML=[0,1,2].map(i=>i<Q.hearts?IC.heart:IC.heartOff).join("")}
-  const f=document.createElement("div");f.className="feedback "+(ok?"ok":"ng");
-  f.innerHTML=`<div class="in"><h2>${ok?["せいかい!","すごい!","ばっちり!"][Q.i%3]:"ざんねん…"}</h2><button class="btn ${ok?"green":"red"} wide" id="next">${Q.hearts<=0?"おわる":"つぎへ"}</button></div>`;
+  Q.correct++;tone(freqOf(note),0,.8);setTimeout(()=>sfx("ok"),300);
+  const f=document.createElement("div");f.className="feedback ok";
+  f.innerHTML=`<div class="in"><h2>${["せいかい!","すごい!","ばっちり!"][Q.i%3]}</h2><button class="btn green wide" id="next">つぎへ</button></div>`;
   document.body.appendChild(f);$("#next").focus();
-  $("#next").onclick=()=>{f.remove();if(Q.hearts<=0||Q.i>=Q.list.length-1)finishNotes();else{Q.i++;renderQ()}}}
-function finishNotes(){const done=Q.hearts>0,perfect=done&&Q.correct===Q.list.length,r=dayRec();
-  let coins=Q.correct+(perfect?5:0);r.notesC+=Q.correct;r.notesT+=Q.i+1;
+  $("#next").onclick=()=>{f.remove();if(Q.i>=Q.list.length-1)finishNotes();else{Q.i++;renderQ()}}}
+function finishNotes(){const done=Q.hearts>0,perfect=done&&!Q.miss,r=dayRec();
+  let coins=Q.first+(perfect?5:0);r.notesC+=Q.first;r.notesT+=Q.correct;
   if(done){r.notesS++;weekly().notes++}
   const sb=done?markPractice():0;coins+=0;P().coins+=coins;P().xp+=Q.correct*2;save();
-  resultScreen({title:done?(perfect?"パーフェクト!":"レッスン クリア!"):"ハートが なくなっちゃった",ok:done,lines:[["せいかい",`${Q.correct}/${Q.list.length}`],["コイン",`+${coins}`]],streak:sb,again:()=>go("notes")})}
+  resultScreen({title:done?(perfect?"パーフェクト!":"レッスン クリア!"):"ハートが なくなっちゃった",ok:done,lines:[["せいかい",`${Q.correct}/${Q.list.length}`],["まちがい",`${Q.miss}`],["コイン",`+${coins}`]],streak:sb,again:()=>go("notes")})}
 
 function resultScreen({title,ok,lines,streak,again,next,extra=""}){
   app.innerHTML=`<section class="screen result narrow"><div class="mascot ${ok?"happy":"worried"}" style="width:180px">${mascotSVG(ok?"happy":"worried")}</div><div class="big">${esc(title)}</div>
@@ -911,7 +927,7 @@ function renderFQ(){const {hand,f}=FQ.list[FQ.i];
   $("#quit").onclick=()=>go("home");
   $("#qh").addEventListener("pointerdown",e=>{const g=e.target.closest(".fg");if(!g||$(".feedback"))return;const t=+g.dataset.f,ok=t===f;
     $("#qh").innerHTML=handsHTML([hand],{colors:ok?{[f]:"ok"}:{[t]:"ng",[f]:"ok"}});
-    if(ok){FQ.correct++;sfx("ok");sayJa(FREAD[f])}else sfx("ng");
+    if(ok){FQ.correct++;sfx("ok");sayJa(FREAD[f])}else sfx("buzz");
     const fb=document.createElement("div");fb.className="feedback "+(ok?"ok":"ng");
     fb.innerHTML=`<div class="in"><h2>${ok?["せいかい!","すごい!","ばっちり!"][FQ.i%3]:"ざんねん…"}</h2>${ok?"":`<div>${HANDNAME[hand]}の ${f}は みどりの ゆびだよ</div>`}<button class="btn ${ok?"green":"red"} wide" id="next">つぎへ</button></div>`;
     document.body.appendChild(fb);$("#next").onclick=()=>{fb.remove();if(FQ.i>=FQ.list.length-1)finishFQ();else{FQ.i++;renderFQ()}}})}
