@@ -488,33 +488,11 @@ function renderDay(refit = true) {
               aria-label="${e.duty.kind} ${esc(e.duty.who)}" style="${pos}">
               <span class="ttl"><b>${e.duty.kind}</b>${laneW < 90 ? "" : ` ${esc(e.duty.who)}`}</span></button>`;
           const others = e.memberIds.filter((id) => id !== m.id).map(memberById).filter(Boolean);
-          // 予定が重なって枠が細いときは、予定名を優先して折り返し、開始時刻だけを下に小さく出す
-          // 重なって枠がとても細いときは、予定名を縦書きにする（日本語は縦書きなら細い枠でも読める）
-          if (span < lanes && laneW < 90) {
-            return `<button type="button" class="vev vertical${h < 46 ? " tiny" : ""}${laneW < 44 ? " one" : ""}" data-ev="${esc(e.id)}"
-              aria-label="${timeLabel(e)} ${esc(e.title)}" style="${pos}">
+          const label = `${timeLabel(e)} ${e.title}${others.length ? `（${others.map((o) => o.name).join("・")}と）` : ""}`;
+          // 予定名はすべて縦書きで左に寄せる（細い枠でも読めて、家族全員を1画面に並べられる）
+          return `<button type="button" class="vev vertical${h < 46 ? " tiny" : ""}${laneW < 44 ? " one" : ""}" data-ev="${esc(e.id)}"
+              aria-label="${esc(label)}" title="${esc(label)}" style="${pos}">
               <span class="ttl">${esc(e.title)}</span></button>`;
-          }
-          if (span < lanes) {
-            const tiny = h < 46;
-            // 予定名を優先：枠の高さいっぱいまで予定名を折り返す（時刻は余白があるときだけ見える）
-            const lines = tiny ? Math.max(1, Math.floor((h - 2) / 15)) : Math.max(1, Math.floor((h - 4) / 17.5));
-            return `<button type="button" class="vev narrow${tiny ? " tiny" : ""}" data-ev="${esc(e.id)}"
-              aria-label="${timeLabel(e)} ${esc(e.title)}"
-              style="${pos}">
-              <span class="ttl" style="-webkit-line-clamp:${lines}">${esc(e.title)}</span>${
-                tiny ? "" : `<span class="t">${e.start}〜</span>`
-              }</button>`;
-          }
-          return `<button type="button" class="vev${h < 46 ? " short" : ""}" data-ev="${esc(e.id)}"
-              style="${pos}">
-              ${
-                h < 46
-                  ? `<span class="ttl" title="${timeLabel(e)}">${esc(e.title)}</span>`
-                  : `<span class="t">${colW < 100 ? `${e.start}〜` : timeLabel(e)}</span><span class="ttl">${esc(e.title)}</span>${
-                      others.length ? `<span class="w">${others.map((o) => esc(o.name)).join("・")}と</span>` : ""
-                    }`
-              }</button>`;
         })
         .join("");
       return `<div class="vcol" data-vcol="${esc(m.id)}" data-h0="${h0}" style="--c:${m.color};height:${height}px">${blocks}${nowLine}</div>`;
