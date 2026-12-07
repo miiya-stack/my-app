@@ -359,6 +359,26 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   font-weight: 400;
   letter-spacing: 0.04em;
 }
+/* 1画面表示：戻る・日付・前後の日を1行に */
+.day-nav.compact { gap: 0; margin-bottom: 10px; }
+.day-nav.compact .btn { flex: none; margin-right: auto; }
+.day-nav.compact .day-title { margin: 0; font-size: 19px; gap: 6px; white-space: nowrap; }
+.day-nav.compact .day-title .tag { font-size: 12px; }
+.day-nav.compact .nav-btn { width: 36px; flex: none; }
+.day-nav.compact > .nav-btn:last-child { margin-left: 0; }
+/* 表の左上：拡大 / 全体 の切りかえ */
+.corner { display: flex; align-items: center; justify-content: center; }
+.fit-btn {
+  padding: 4px 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .vwrap {
   overflow-x: auto;
   border-top: 2px solid var(--rule);
@@ -691,3 +711,9 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 
 /* 予定の枠の中は、補足の文字も本文と同じ濃さにして読みやすく */
 .vev, .vchip, .chip { --muted: var(--ink); }
+
+/* 1日分を1画面に収める表示：枠が小さくなるので文字も少し詰める */
+.vert.fit .vh { padding: 5px 6px; font-size: 15px; }
+.vert.fit .va { min-height: 28px; }
+.vert.fit .vtimes span { font-size: 11px; }
+.vert.fit .vev .ttl { line-height: 1.2; }

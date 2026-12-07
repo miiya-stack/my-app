@@ -69,7 +69,24 @@ const state = {
   day: null, // バーチカル表示中の日付（null なら月表示）
   range: null,
   unsub: {},
+  fit: loadFit(), // バーチカル表示で1日分を1画面に収めるか
+  fitPx: 40, // 1画面に収めるときの1時間の高さ（画面の高さから計算）
 };
+
+function loadFit() {
+  try {
+    return localStorage.getItem("family-schedule-fit") !== "0";
+  } catch {
+    return true;
+  }
+}
+function saveFit(on) {
+  try {
+    localStorage.setItem("family-schedule-fit", on ? "1" : "0");
+  } catch {
+    /* 保存できなくても表示はできる */
+  }
+}
 
 const main = $("#main");
 const dlg = $("#dlg");
@@ -355,11 +372,12 @@ function renderMonth() {
 const HOUR_PX = 64;
 
 // 同じ人の予定が時間で重なったら、横に並べる
-function layoutColumn(list) {
+// minDur: 画面上の最小の高さ（分）。短い予定の枠が下の予定に重ならないようにする
+function layoutColumn(list, minDur = 0) {
   const items = list
     .map((e) => {
       const s = toMin(e.start);
-      const en = Math.min(e.end && e.end > e.start ? toMin(e.end) : s + 60, 24 * 60);
+      const en = Math.max(Math.min(e.end && e.end > e.start ? toMin(e.end) : s + 60, 24 * 60), s + minDur);
       return { e, s, en };
     })
     .sort((a, b) => a.s - b.s || b.en - a.en);
@@ -393,16 +411,16 @@ function layoutColumn(list) {
   return items;
 }
 
-function renderDay() {
+function renderDay(refit = true) {
   if (!state.members.length) return setMain(emptyMembers());
   const ds = state.day;
   const t = todayStr();
   const evs = state.events.filter((e) => e.date === ds);
   const isTimed = (e) => !e.allDay && e.start;
 
-  // 表示する時間帯（基本は 7時〜22時、予定があれば広げる）
-  let h0 = 7;
-  let h1 = 22;
+  // 表示する時間帯（基本は 7時〜22時、1画面表示では 8時〜20時。予定があれば広げる）
+  let h0 = state.fit ? 8 : 7;
+  let h1 = state.fit ? 20 : 22;
   evs.filter(isTimed).forEach((e) => {
     const s = toMin(e.start);
     const en = e.end && e.end > e.start ? toMin(e.end) : s + 60;
@@ -411,8 +429,9 @@ function renderDay() {
     h1 = Math.max(h1, Math.ceil(Math.min(en + pad, 24 * 60) / 60));
   });
   h1 = Math.min(h1, 24);
-  const px = (min) => ((min - h0 * 60) * HOUR_PX) / 60;
-  const height = (h1 - h0) * HOUR_PX;
+  const HP = state.fit ? state.fitPx : HOUR_PX; // 1時間の高さ
+  const px = (min) => ((min - h0 * 60) * HP) / 60;
+  const height = (h1 - h0) * HP;
 
   const head = state.members
     .map((m) => `<div class="vh" style="--c:${m.color}"><span class="mark"></span>${esc(m.name)}</div>`)
@@ -430,7 +449,7 @@ function renderDay() {
     })
     .join("");
 
-  const hours = Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * HOUR_PX}px">${h0 + i}:00</span>`).join("");
+  const hours = Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * HP}px">${h0 + i}:00</span>`).join("");
 
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const nowLine =
@@ -457,7 +476,7 @@ function renderDay() {
         ...evs.filter((e) => isTimed(e) && e.memberIds.includes(m.id)),
         ...duties.map((d) => ({ ...d.e, start: fromMin(d.at), end: fromMin(d.at + 30), duty: d })),
       ];
-      const laid = layoutColumn(items);
+      const laid = layoutColumn(items, Math.ceil((24 * 60) / HP));
       const blocks = laid
         .map(({ e, s, en, lane, lanes, span }) => {
           const top = px(s);
@@ -506,16 +525,25 @@ function renderDay() {
   const tpl = `46px repeat(${state.members.length}, minmax(0, 1fr))`;
 
   setMain(`
-    <div class="day-nav">
+    ${
+      state.fit
+        ? `<div class="day-nav compact">
+      <button type="button" class="btn small" data-act="backMonth" aria-label="${Number(ds.slice(5, 7))}月のカレンダーに戻る">‹ ${Number(ds.slice(5, 7))}月</button>
+      <button type="button" class="nav-btn" data-dayshift="-1" aria-label="前の日">‹</button>
+      <h2 class="day-title${ds === t ? " is-today" : ""}">${fmtDate(ds)}${ds === t ? '<span class="tag">今日</span>' : ""}</h2>
+      <button type="button" class="nav-btn" data-dayshift="1" aria-label="次の日">›</button>
+    </div>`
+        : `<div class="day-nav">
       <button type="button" class="btn small" data-act="backMonth">‹ ${Number(ds.slice(5, 7))}月のカレンダー</button>
       <span class="grow"></span>
       <button type="button" class="nav-btn" data-dayshift="-1" aria-label="前の日">‹</button>
       <button type="button" class="nav-btn" data-dayshift="1" aria-label="次の日">›</button>
     </div>
-    <h2 class="day-title${ds === t ? " is-today" : ""}">${fmtDate(ds)}${ds === t ? '<span class="tag">今日</span>' : ""}</h2>
+    <h2 class="day-title${ds === t ? " is-today" : ""}">${fmtDate(ds)}${ds === t ? '<span class="tag">今日</span>' : ""}</h2>`
+    }
     <div class="vwrap">
-      <div class="vert" style="--hour:${HOUR_PX}px; --tpl:${tpl}">
-        <div class="vrow vhead"><div class="corner"></div>${head}</div>
+      <div class="vert${state.fit ? " fit" : ""}" style="--hour:${HP}px; --tpl:${tpl}">
+        <div class="vrow vhead"><div class="corner"><button type="button" class="fit-btn" data-act="toggleFit" aria-label="${state.fit ? "大きく表示する" : "1日分を1画面で見る"}">${state.fit ? "拡大" : "全体"}</button></div>${head}</div>
         <div class="vrow vall"><div class="vlabel">終日</div>${allDay}</div>
         <div class="vrow vbody"><div class="vtimes" style="height:${height}px">${hours}</div>${cols}</div>
       </div>
@@ -527,7 +555,28 @@ function renderDay() {
     const box = el.parentElement;
     if (el.offsetTop + el.offsetHeight > box.clientHeight) el.hidden = true;
   });
+
+  // 1画面に収める：画面の残りの高さから1時間の高さを決めて描き直す
+  if (state.fit && refit) {
+    const body = main.querySelector(".vbody");
+    const top = body.getBoundingClientRect().top + window.scrollY;
+    const avail = window.innerHeight - top - 10;
+    const fitPx = Math.max(20, Math.min(HOUR_PX, Math.floor(avail / (h1 - h0))));
+    if (fitPx !== state.fitPx) {
+      state.fitPx = fitPx;
+      renderDay(false);
+    }
+  }
 }
+
+// 画面の向きや大きさが変わったら、1画面に収め直す
+let fitTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    if (state.tab === "calendar" && state.day && state.fit && !dlg.open) renderDay();
+  }, 200);
+});
 
 function openDay(ds) {
   if (!state.day) history.pushState({ day: true }, "");
@@ -901,7 +950,8 @@ document.addEventListener("click", async (ev) => {
   if (col) {
     // 押した位置の時刻（30分単位）で予定を書き始める
     const y = ev.clientY - col.getBoundingClientRect().top;
-    const start = Math.min(Number(col.dataset.h0) * 60 + Math.floor((y / HOUR_PX) * 2) * 30, 23 * 60 + 30);
+    const hp = parseFloat(getComputedStyle(col).getPropertyValue("--hour")) || HOUR_PX;
+    const start = Math.min(Number(col.dataset.h0) * 60 + Math.floor((y / hp) * 2) * 30, 23 * 60 + 30);
     return openEventDialog(null, state.day, col.dataset.vcol, {
       start: fromMin(start),
       end: fromMin(Math.min(start + 60, 23 * 60 + 59)),
@@ -963,6 +1013,11 @@ document.addEventListener("click", async (ev) => {
       break;
     case "backMonth":
       closeDay();
+      break;
+    case "toggleFit":
+      state.fit = !state.fit;
+      saveFit(state.fit);
+      renderDay();
       break;
     case "resetDemo":
       if (confirm("デモのデータをサンプルに戻しますか？")) state.store.reset();
