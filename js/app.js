@@ -436,7 +436,8 @@ function renderDay() {
   const nowLine =
     ds === t && nowMin >= h0 * 60 && nowMin <= h1 * 60 ? `<div class="now" style="top:${px(nowMin)}px"></div>` : "";
 
-  const laneMax = []; // 人ごとの「いちばん多く重なった数」（列の幅を決める）
+  // 家族全員の列を1画面の幅に収める。1列の幅の目安（px）
+  const colW = (Math.min(main.clientWidth || 360, 1000) - 32 - 46) / state.members.length;
   const cols = state.members
     .map((m) => {
       // 送迎の担当：送りは開始時刻、迎えは終了時刻に30分の枠で表示
@@ -457,18 +458,24 @@ function renderDay() {
         ...duties.map((d) => ({ ...d.e, start: fromMin(d.at), end: fromMin(d.at + 30), duty: d })),
       ];
       const laid = layoutColumn(items);
-      laneMax.push(Math.max(1, ...laid.map((x) => x.lanes)));
       const blocks = laid
         .map(({ e, s, en, lane, lanes, span }) => {
           const top = px(s);
           const h = Math.max(px(en) - top, 24);
           const pos = `top:${top}px;height:${h}px;left:calc(${lane} / ${lanes} * 100%);width:calc(${span} / ${lanes} * 100%)`;
+          const laneW = (colW * span) / lanes; // この枠の幅の目安
           if (e.duty)
             return `<button type="button" class="vev duty short" data-ev="${esc(e.id)}"
-              style="${pos}">
-              <span class="ttl"><b>${e.duty.kind}</b> ${esc(e.duty.who)}</span></button>`;
+              aria-label="${e.duty.kind} ${esc(e.duty.who)}" style="${pos}">
+              <span class="ttl"><b>${e.duty.kind}</b>${laneW < 90 ? "" : ` ${esc(e.duty.who)}`}</span></button>`;
           const others = e.memberIds.filter((id) => id !== m.id).map(memberById).filter(Boolean);
           // 予定が重なって枠が細いときは、予定名を優先して折り返し、開始時刻だけを下に小さく出す
+          // 重なって枠がとても細いときは、予定名を縦書きにする（日本語は縦書きなら細い枠でも読める）
+          if (span < lanes && laneW < 90) {
+            return `<button type="button" class="vev vertical${h < 46 ? " tiny" : ""}${laneW < 44 ? " one" : ""}" data-ev="${esc(e.id)}"
+              aria-label="${timeLabel(e)} ${esc(e.title)}" style="${pos}">
+              <span class="ttl">${esc(e.title)}</span></button>`;
+          }
           if (span < lanes) {
             const tiny = h < 46;
             // 予定名を優先：枠の高さいっぱいまで予定名を折り返す（時刻は余白があるときだけ見える）
@@ -485,7 +492,7 @@ function renderDay() {
               ${
                 h < 46
                   ? `<span class="ttl" title="${timeLabel(e)}">${esc(e.title)}</span>`
-                  : `<span class="t">${timeLabel(e)}</span><span class="ttl">${esc(e.title)}</span>${
+                  : `<span class="t">${colW < 100 ? `${e.start}〜` : timeLabel(e)}</span><span class="ttl">${esc(e.title)}</span>${
                       others.length ? `<span class="w">${others.map((o) => esc(o.name)).join("・")}と</span>` : ""
                     }`
               }</button>`;
@@ -496,9 +503,7 @@ function renderDay() {
     .join("");
 
   // 予定が重なる人の列は、重なる数に合わせて広くする（画面に入りきらないときは横にスクロール）
-  const colMin = laneMax.map((n) => Math.max(92, n * 64));
-  const tpl = `46px ${colMin.map((w, i) => `minmax(${w}px, ${laneMax[i]}fr)`).join(" ")}`;
-  const minw = 46 + colMin.reduce((a, b) => a + b, 0);
+  const tpl = `46px repeat(${state.members.length}, minmax(0, 1fr))`;
 
   setMain(`
     <div class="day-nav">
@@ -509,7 +514,7 @@ function renderDay() {
     </div>
     <h2 class="day-title${ds === t ? " is-today" : ""}">${fmtDate(ds)}${ds === t ? '<span class="tag">今日</span>' : ""}</h2>
     <div class="vwrap">
-      <div class="vert" style="--hour:${HOUR_PX}px; --tpl:${tpl}; --minw:${minw}px">
+      <div class="vert" style="--hour:${HOUR_PX}px; --tpl:${tpl}">
         <div class="vrow vhead"><div class="corner"></div>${head}</div>
         <div class="vrow vall"><div class="vlabel">終日</div>${allDay}</div>
         <div class="vrow vbody"><div class="vtimes" style="height:${height}px">${hours}</div>${cols}</div>

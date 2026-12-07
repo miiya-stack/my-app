@@ -365,7 +365,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   border-bottom: 2px solid var(--rule);
   -webkit-overflow-scrolling: touch;
 }
-.vert { min-width: var(--minw); }
+.vert { min-width: 0; }
 .vrow {
   display: grid;
   grid-template-columns: var(--tpl);
@@ -489,6 +489,22 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .vev.narrow .t { flex: none; margin-top: 2px; font-size: 12px; white-space: nowrap; overflow: hidden; }
 .vev.narrow.tiny { padding-top: 1px; }
 .vev.narrow.tiny .ttl { font-size: 13px; line-height: 1.15; }
+/* とても細い枠：予定名を縦書きに */
+.vev.vertical { padding: 3px 0 2px; }
+.vev.vertical > span { padding-left: 5px; padding-right: 1px; }
+.vev.vertical .ttl {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+.vev.vertical.tiny .ttl { font-size: 12px; line-height: 1.1; }
+/* 細すぎる枠は1列だけにして、入りきらない分は「…」 */
+.vev.vertical.one .ttl { white-space: nowrap; text-overflow: ellipsis; }
 .now {
   position: absolute;
   left: 0;
