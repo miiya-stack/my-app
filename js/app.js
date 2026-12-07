@@ -370,7 +370,8 @@ function renderMonth() {
 
 /* ----- 1日のバーチカル表示 ----- */
 const HOUR_PX = 64;
-const MIN_H = 46; // 予定の枠の最低の高さ（px）
+const MIN_H = 46;
+const EV_W = 30; // 予定の枠の幅（px） // 予定の枠の最低の高さ（px）
 
 // 縦書き1列に入る文字数だけ予定名を出す（「ピアノ教室」→ 枠が小さいときは「ピアノ」）
 function fitTitle(title, h) {
@@ -493,6 +494,9 @@ function renderDay(refit = true) {
           const h = Math.min(Math.max(px(en) - top, e.duty ? 24 : MIN_H), Math.max(height - top, 24));
           const pos = `top:${top}px;height:${h}px;left:calc(${lane} / ${lanes} * 100%);width:calc(${span} / ${lanes} * 100%)`;
           const laneW = (colW * span) / lanes; // この枠の幅の目安
+          // 予定の枠は細い幅（パートくらい）にそろえて左から並べる。入りきらないときだけ細くする
+          const w = Math.min(EV_W, (colW - 2) / lanes);
+          const evPos = `top:${top}px;height:${h}px;left:${(lane * w).toFixed(1)}px;width:${w.toFixed(1)}px`;
           if (e.duty)
             return `<button type="button" class="vev duty short" data-ev="${esc(e.id)}"
               aria-label="${e.duty.kind} ${esc(e.duty.who)}" style="${pos}">
@@ -501,7 +505,7 @@ function renderDay(refit = true) {
           const label = `${timeLabel(e)} ${e.title}${others.length ? `（${others.map((o) => o.name).join("・")}と）` : ""}`;
           // 予定名はすべて縦書きで左に寄せる（細い枠でも読めて、家族全員を1画面に並べられる）
           return `<button type="button" class="vev vertical" data-ev="${esc(e.id)}"
-              aria-label="${esc(label)}" title="${esc(label)}" style="${pos}">
+              aria-label="${esc(label)}" title="${esc(label)}" style="${evPos}">
               <span class="ttl">${esc(fitTitle(e.title, h))}</span></button>`;
         })
         .join("");
