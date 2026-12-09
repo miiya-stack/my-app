@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ピアノ教室brillante</title>
+<meta name="claude:search" content="南あわじ市松帆慶野のピアノ個人レッスン教室のホームページのデザイン案。白黒の五線譜の音符が金色と花の色に変わっていく絵を大きく置き、導入期から上級までの4段階の階段、レッスンと月謝、講師紹介、ご家族へのお願い、対象エリア、体験レッスンの申し込みを1ページにまとめた、白地に金とマゼンタの華やかな教室サイトです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Italianno&display=swap" rel="stylesheet">
+<style>
+/* VOICE  華やかで、ていねい。憧れの曲が弾けたときのきらめき
+   IDEA   「白黒の楽譜から色彩溢れる世界」を、五線譜の音符が色づいていく一枚の楽譜で
+   PICTURE ヒーロー全幅の五線譜。左の黒い音符が右へ進むほど金と花の色に
+   COLOUR 白 #fff、墨 #1d1a22、金 #b8861b、マゼンタ #c2185b、淡いピンク #fbeef3
+   TYPE   Shippori Mincho B1（見出し）+ Zen Kaku Gothic New、ロゴだけ筆記体 Italianno
+   LAYOUT 上に教室名と案内、下に全幅の楽譜。4段階は横に並ぶ階段、スマホは縦の階段 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141217);--ink:light-dark(#1d1a22,#f2edf3);--soft:light-dark(#625a68,#b9afbd);--gold:light-dark(#a87810,#e2b54c);--mag:light-dark(#c2185b,#f06292);--blush:light-dark(#fbeef3,#2a1a22);--line:light-dark(#eadfe4,#342a31);--card:light-dark(#fff,#1c181e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Shippori Mincho B1",serif;font-weight:800;line-height:1.3;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,8vw,100px) 0}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+.logo{text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.logo b{font-family:Italianno,cursive;font-weight:400;font-size:38px;color:var(--gold);line-height:1}
+.logo small{font-size:12px;color:var(--soft)}
+.menu{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+.menu a{text-decoration:none}
+.menu a:hover{color:var(--mag)}
+.cta-s{background:var(--mag);color:#fff;text-decoration:none;padding:8px 18px;border-radius:999px;font-size:14px;white-space:nowrap}
+@media(max-width:860px){.menu{display:none}}
+@media(max-width:560px){.logo small{display:none}.score .tag{display:none}}
+.hero{padding-top:clamp(36px,6vw,72px)}
+.htop{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.hero h1{font-size:clamp(32px,4.8vw,54px);line-height:1.25}
+.hero .lead{margin:0;color:var(--soft)}
+.hero .lead b{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;text-decoration:none;font-weight:700}
+.btn.p{background:var(--mag);color:#fff}
+.btn.g{border:1.5px solid var(--gold);color:var(--gold)}
+@media(max-width:800px){.htop{grid-template-columns:1fr}}
+.score{position:relative;height:clamp(220px,30vw,330px);margin-top:clamp(28px,4vw,48px);background:linear-gradient(90deg,var(--bg) 0%,var(--blush) 100%)}
+.score svg{position:absolute;inset:0;width:100%;height:100%}
+.score .tag{position:absolute;left:max(5vw,16px);bottom:14px;font-size:13px;color:var(--soft);background:var(--bg);padding:2px 10px;border-radius:999px}
+.score .tag2{left:auto;right:max(5vw,16px);color:var(--mag)}
+.think{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(28px,5vw,64px);align-items:center}
+.think .ph{position:relative}
+.think img{border-radius:10px;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%}
+.think .ph span{position:absolute;right:-10px;bottom:20px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;line-height:1.5}
+.think h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:18px}
+.think p{margin:0 0 14px}
+.gains{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding:0;list-style:none}
+.gains li{background:var(--blush);color:var(--mag);border-radius:999px;padding:6px 18px;font-weight:700;font-size:15px}
+@media(max-width:800px){.think{grid-template-columns:1fr}.think .ph{max-width:340px}}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 40px;margin-bottom:40px}
+.sec-h h2{font-size:clamp(28px,3.6vw,40px)}
+.sec-h p{margin:0;max-width:34em;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+.step{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;padding:22px 20px 24px}
+.step:nth-child(1){margin-top:0}
+.stairs .step:nth-child(2){margin-bottom:32px}
+.stairs .step:nth-child(3){margin-bottom:64px;border-top-color:color-mix(in srgb,var(--gold),var(--mag))}
+.stairs .step:nth-child(4){margin-bottom:96px;border-top-color:var(--mag)}
+.step small{color:var(--gold);font-weight:700;font-size:13px}
+.step h3{font-size:24px;margin:2px 0 4px}
+.step .goal{font-weight:700;margin:0 0 10px;font-size:15px}
+.step p{margin:0;font-size:14px;color:var(--soft);line-height:1.8}
+.step .bk{margin-top:12px;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
+@media(max-width:980px){.stairs{grid-template-columns:repeat(2,minmax(0,1fr))}.stairs .step:nth-child(n){margin-bottom:0}}
+@media(max-width:560px){.stairs{grid-template-columns:1fr}}
+.note{font-size:13px;color:var(--soft);margin-top:20px}
+.pink{background:var(--blush)}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.box{background:var(--card);border-radius:10px;padding:26px}
+.box h3{font-size:20px;margin-bottom:8px}
+.box .num{font-family:"Shippori Mincho B1",serif;font-size:36px;color:var(--mag);line-height:1.2;white-space:nowrap}
+.box .num small{font-size:16px;color:var(--ink)}
+.box p{margin:6px 0 0;font-size:15px}
+@media(max-width:860px){.info{grid-template-columns:1fr}}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+.prof ul{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.prof li{padding:12px 0;border-bottom:1px solid var(--line)}
+.prof .name{font-family:Italianno,cursive;font-size:44px;color:var(--gold);line-height:1}
+.family{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px}
+.family h3{font-size:22px;margin-bottom:10px}
+.family p{margin:0}
+@media(max-width:860px){.prof{grid-template-columns:1fr}}
+.area{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0 0}
+.area li{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;background:var(--card)}
+.area li.home{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:700}
+.join{background:#1d1a22;color:#f6eef2;text-align:center}
+.join h2{color:#fff;font-size:clamp(28px,3.8vw,44px)}
+.join p{max-width:32em;margin:14px auto 26px;color:#d9ccd3}
+.join .event{display:inline-block;border:1px solid #6a5560;border-radius:8px;padding:12px 22px;margin-top:30px;font-size:14px;color:#d9ccd3}
+.join .event b{color:#f0c35b}
+footer{background:#121015;color:#9c919f;font-size:13px;text-align:center;padding:26px 16px}
+footer b{display:block;font-family:Italianno,cursive;font-weight:400;font-size:34px;color:#e2b54c;line-height:1.2}
+@media (prefers-reduced-motion:no-preference){.nt{animation:pop .8s both}@keyframes pop{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><b>brillante</b><small>ピアノ教室 ／ 南あわじ市松帆慶野</small></a>
+    <ul class="menu"><li><a href="#about">教室について</a></li><li><a href="#course">レッスン内容</a></li><li><a href="#lesson">月謝・発表会</a></li><li><a href="#teacher">講師紹介</a></li><li><a href="#area">対象エリア</a></li></ul>
+    <a class="cta-s" href="https://piano-workshop.net/skg/brillante/school_contact" target="_blank" rel="noopener">体験レッスン</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap htop">
+      <h1>白黒の楽譜から、<br>色彩あふれる音楽を。</h1>
+      <div>
+        <p class="lead"><b>brillanteは、輝かしく、華やかに。</b>憧れの曲が弾けた時の感動、キラキラ輝く笑顔と感性豊かな心を育てるピアノ個人レッスンです。</p>
+        <div class="btns"><a class="btn p" href="https://piano-workshop.net/skg/brillante/school_contact" target="_blank" rel="noopener">体験レッスンを申し込む</a><a class="btn g" href="#course">レッスン内容</a></div>
+      </div>
+    </div>
+    <div class="score" aria-label="左の黒い音符が右へ進むにつれて金色や花の色に色づいていく五線譜のイラスト">
+      <svg id="score"></svg>
+      <span class="tag">はじめは白黒の楽譜</span><span class="tag tag2">自分で表現すると、色彩あふれる世界に</span>
+    </div>
+  </section>
+
+  <section class="band" id="about">
+    <div class="wrap think">
+      <div class="ph"><img src="img/lesson.jpg" alt="教室のピアノでレッスンを受ける生徒と講師" loading="lazy"><span>南あわじ市松帆慶野の<br>教室でレッスン</span></div>
+      <div>
+        <h2>音楽を、大好きになってほしい。</h2>
+        <p>自分が素敵だと感じる音楽に意欲的に取り組み、音楽を大好きになって欲しいと願ってお一人おひとり丁寧に指導いたします。</p>
+        <p>音楽で描く世界を想像し、自分で表現することで、白黒の楽譜から色彩溢れる美しい世界を創り出すことができます。</p>
+        <p>ピアノのおけいこで身につくこと</p>
+        <ul class="gains"><li>集中力</li><li>計画性</li><li>粘り強さ</li><li>読譜力</li><li>表現力</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pink" id="course">
+    <div class="wrap">
+      <div class="sec-h"><h2>4つのステップで、<br>一段ずつ上へ。</h2><p>お一人おひとりのペースに合わせて進みます。各段階の年齢や教材は目安で、個人の目標や練習の目的に合わせて変更することがあります。</p></div>
+      <div class="stairs">
+        <div class="step"><small>STEP 1</small><h3>導入期</h3><p class="goal">よい耳・感覚を育て、楽譜を読む力をつけます</p><p>リズムや音の高低を感じ取り、リズム感・音感・感性の基礎を育てます。最初から右手・左手を使い分け、ヘ音記号の読譜も無理なく。文字を覚える前のお子様も、音楽ドリルで○を書くところから始めます。</p><p class="bk">教材例：ラーニングトゥプレイ、オルガン・ピアノの本、バーナム</p></div>
+        <div class="step"><small>STEP 2</small><h3>初級</h3><p class="goal">音楽的な感性をのばします</p><p>低音域・高音域の読譜のスピードを上げ、強弱や音楽記号、基本的な奏法、曲の構成を理解する力を。音当てクイズも織り交ぜ、自分の意思で考えて弾く力を育てます。</p><p class="bk">教材例：ブルグミュラー、ツェルニーほか</p></div>
+        <div class="step"><small>STEP 3</small><h3>中級</h3><p class="goal">レパートリーを広げ、幅広く身につけます</p><p>名曲や練習曲を通して、感情や情景を意識した表現、身体の使い方、テクニックを。速度記号・調性の理解など音楽に欠かせない知識と聴音も行います。</p><p class="bk">教材例：ソナチネ、チェルニー、バッハほか</p></div>
+        <div class="step"><small>STEP 4</small><h3>上級</h3><p class="goal">大作曲家の名曲にチャレンジ</p><p>より高度な演奏技術を磨きます。クラシックだけでなく、弾いてみたい曲や学校のコーラスの伴奏など、ご希望を取り入れながらレッスンします。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="lesson">
+    <div class="wrap">
+      <div class="sec-h"><h2>レッスン・月謝・発表会</h2></div>
+      <div class="info">
+        <div class="box pink"><h3>レッスン</h3><div class="num">30<small>分</small> × 4<small>回 / 月</small></div><p>ピアノ個人レッスン</p></div>
+        <div class="box pink"><h3>発表会</h3><div class="num">年1<small>回</small></div><p>前回は湊地区公民館 大ホールで開催（R7.9.23）</p></div>
+        <div class="box pink"><h3>曜日・時間・月謝</h3><p>曜日やお時間、お月謝など詳しくはお問い合わせください。体験レッスンのときにもご案内します。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pink" id="teacher">
+    <div class="wrap prof">
+      <div>
+        <div class="name">Konomi Hirata</div>
+        <h2 style="font-size:28px;margin-top:6px">講師紹介</h2>
+        <ul>
+          <li>大阪音楽大学 音楽学部 器楽学科 ピアノ専攻 卒業</li>
+          <li>中学校・高等学校 第一種教員免許 取得</li>
+          <li>小学校・中学校での勤務経験を経て、ピアノ教室brillanteを主宰</li>
+        </ul>
+      </div>
+      <div class="family">
+        <h3>ご家族の方へのお願い</h3>
+        <p>レッスンを楽しく続けるために、保護者の方にはお子様を長い目で見守っていただき、上手にできたときや練習を頑張ったときはたくさん褒めて、達成感や喜びを一緒に分かち合っていただきますよう、お願い申し上げます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="area">
+    <div class="wrap">
+      <div class="sec-h"><h2>主な募集対象エリア</h2><p>南あわじ市松帆慶野の教室です。</p></div>
+      <ul class="area" id="area-list"></ul>
+    </div>
+  </section>
+
+  <section class="band join" id="join">
+    <div class="wrap">
+      <h2>まずは、体験レッスンへ。</h2>
+      <p>体験レッスンをご希望の方は、申し込みフォームからお申し込みください。折り返しご案内を差し上げます。</p>
+      <a class="btn p" href="https://piano-workshop.net/skg/brillante/school_contact" target="_blank" rel="noopener">体験レッスンを申し込む</a><br>
+      <div class="event"><b>発表会</b> 年1回 ／ 前回 R7.9.23（祝）湊地区公民館 大ホール</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>brillante</b>
+  ピアノ教室brillante ／ 兵庫県南あわじ市松帆慶野<br>
+  ※ このページはデザインの提案見本です。掲載内容は現在のホームページから引用しています。
+</footer>
+
+<script>
+{
+  const areas=["松帆慶野","五色町","広田","中条","倭文","湊","津井","阿那賀","伊加利","志知","榎列","八木","市","神代","福良","賀集","北阿万","灘","沼島","潮美台"];
+  document.getElementById('area-list').innerHTML=areas.map((a,i)=>`<li class="${i?'':'home'}">${a}</li>`).join('');
+
+  const s=document.getElementById('score');
+  const cols=['#1d1a22','#1d1a22','#1d1a22','#4a3b3f','#7d5a3a','#a87810','#c99a2e','#d4659a','#c2185b','#e05a8a','#f0a040','#c2185b','#a87810','#8e44ad','#c2185b','#e2b54c'];
+  const draw=()=>{
+    const W=s.clientWidth,H=s.clientHeight;
+    const gap=Math.max(12,Math.min(18,H/14)),top=H/2-gap*2-6;
+    let o='';
+    for(let i=0;i<5;i++)o+=`<line x1="0" x2="${W}" y1="${top+i*gap}" y2="${top+i*gap}" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/>`;
+    o+=`<text x="${Math.max(16,W*.04)}" y="${top+gap*3.4}" font-size="${gap*5}" font-family="serif" fill="currentColor" fill-opacity=".8">𝄞</text>`;
+    const n=Math.max(8,Math.min(16,Math.floor(W/80)));
+    const x0=Math.max(80,W*.1),x1=W-Math.max(30,W*.04);
+    const pitch=[4,3,2,3,4,4,4,3,3,3,4,6,6,4,3,2];
+    for(let i=0;i<n;i++){
+      const x=x0+(x1-x0)*i/(n-1),p=pitch[i%pitch.length],y=top+gap*4-p*gap/2;
+      const c=cols[Math.round(i/(n-1)*(cols.length-1))];
+      const r=gap*.62,glow=i/(n-1);
+      if(glow>.5)for(let k=0;k<3;k++){const a=k*2.1+i,d=gap*(1.3+k*.35);o+=`<path d="M${x+Math.cos(a)*d} ${y-gap-Math.sin(a)*d}l2 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2z" fill="${c}" opacity="${(glow-.4)*1.2}"/>`}
+      o+=`<g class="nt" style="animation-delay:${i*60}ms"><ellipse cx="${x}" cy="${y}" rx="${r*1.25}" ry="${r*.9}" transform="rotate(-20 ${x} ${y})" fill="${c}"/><line x1="${x+r*1.1}" x2="${x+r*1.1}" y1="${y}" y2="${y-gap*3.2}" stroke="${c}" stroke-width="1.6"/></g>`;
+    }
+    s.innerHTML=o;s.style.color='var(--ink)';
+  };
+  const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

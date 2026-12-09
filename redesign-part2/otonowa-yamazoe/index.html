@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音の和 ピアノ・リトミック＆ヨガ</title>
+<meta name="claude:search" content="淡路島・南あわじ市山添のピアノ・リトミック＆ヨガ教室のホームページのデザイン案。ピアノ、リトミック、ヨガの3つの輪が重なる絵を大きく置き、クラスと料金、出張講師、発表会、コンクールの結果、レッスンのこだわり、ブログの新着、問い合わせ先を1ページにまとめた、明るい色の子ども向け教室サイトです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  明るく、あたたかい。子どもと家族、地域にひらかれた教室
+   IDEA   教室名「音の和」＝ピアノ・リトミック・ヨガの3つの輪が重なってできる和
+   PICTURE 3色の大きな輪が重なり、中心に「音の和」。輪から音符と波紋が広がる
+   COLOUR 白、コーラル #f0644f、ティール #17998f、ひまわり #f5b72b、墨 #26302f
+   TYPE   Zen Maru Gothic（見出しも本文も、太さで差）
+   LAYOUT 左に教室名と連絡、右に3つの輪。下は3クラスを輪の色で3列、スマホは輪→文字の順 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121a19);--ink:light-dark(#26302f,#eef4f2);--soft:light-dark(#5d6967,#b2c0bd);--co:#f0644f;--te:#17998f;--su:#f5b72b;--co-bg:light-dark(#fdebe7,#2b1c19);--te-bg:light-dark(#e2f4f2,#122a28);--su-bg:light-dark(#fdf3dc,#2b2414);--line:light-dark(#e6ecea,#2a3533);--card:light-dark(#fff,#18211f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.85 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:900;line-height:1.3;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,8vw,96px) 0}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:18px}
+.menu{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:700}
+.menu a{text-decoration:none}
+.tel-s{background:var(--co);color:#fff;text-decoration:none;padding:8px 18px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+@media(max-width:880px){.menu{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 48px;align-items:center;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,64px)}
+.badge{display:inline-block;background:var(--te-bg);color:var(--te);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+.ib{display:inline-block}
+.hero h1{font-size:clamp(32px,4.2vw,50px);margin:14px 0 16px;line-height:1.2}
+.hero p{margin:0 0 22px;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:900}
+.btn.p{background:var(--co);color:#fff}
+.btn.g{background:var(--su);color:#3b2a00}
+.rings{position:relative;aspect-ratio:1/1;max-height:560px;width:100%}
+.rings svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.rings{max-width:440px;margin:0 auto;order:-1}}
+.sec-h{margin-bottom:36px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 40px}
+.sec-h h2{font-size:clamp(28px,3.6vw,40px)}
+.sec-h p{margin:0;color:var(--soft);max-width:32em}
+.classes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cls{border-radius:20px;padding:26px 24px 28px;display:flex;flex-direction:column;gap:12px}
+.cls.p{background:var(--co-bg)}.cls.r{background:var(--su-bg)}.cls.y{background:var(--te-bg)}
+.cls h3{font-size:26px;display:flex;align-items:center;gap:10px}
+.cls h3 i{width:20px;height:20px;border-radius:50%;border:5px solid;flex:none}
+.cls.p h3 i{border-color:var(--co)}.cls.r h3 i{border-color:var(--su)}.cls.y h3 i{border-color:var(--te)}
+.item{background:var(--card);border-radius:14px;padding:14px 16px}
+.item b{display:block;font-size:17px}
+.item dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:6px 0 0;font-size:14px}
+.item dt{color:var(--soft)}
+.item dd{margin:0}
+.yen{white-space:nowrap;font-weight:900}
+@media(max-width:900px){.classes{grid-template-columns:1fr;max-width:560px}}
+.out{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center;border:2px dashed var(--te);border-radius:20px;padding:22px 26px}
+.out h3{font-size:22px}
+.out ul{margin:6px 0 0;padding-left:1.2em}
+.out .yen{font-size:28px;color:var(--te)}
+@media(max-width:700px){.out{grid-template-columns:1fr}}
+.concert{background:var(--te);color:#fff;position:relative;overflow:hidden}
+.concert .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.concert h2{font-size:clamp(30px,4.2vw,48px)}
+.concert .no{font-size:clamp(70px,11vw,140px);font-weight:900;line-height:1;color:var(--su)}
+.concert .no small{font-size:.28em;color:#fff}
+.concert p{margin:12px 0 0;color:#e5f6f4}
+.concert ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.concert li{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px;font-size:14px}
+.concert svg{position:absolute;right:-60px;top:-60px;width:420px;height:420px;opacity:.16}
+@media(max-width:760px){.concert .wrap{grid-template-columns:1fr}}
+.prize{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pz small{color:var(--soft);font-size:13px}
+.pz b{display:block;font-size:22px;margin:4px 0;color:var(--co)}
+.pz p{margin:0;font-size:14px;color:var(--soft)}
+@media(max-width:800px){.prize{grid-template-columns:1fr}}
+.points{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.pt{border-top:4px solid var(--su);padding-top:14px}
+.pt:nth-child(2){border-color:var(--co)}.pt:nth-child(3){border-color:var(--te)}
+.pt b{display:block;font-size:18px;margin-bottom:4px}
+.pt p{margin:0;font-size:14px;color:var(--soft)}
+@media(max-width:900px){.points{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.points{grid-template-columns:1fr}}
+.soft-bg{background:var(--su-bg)}
+.posts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.posts a{display:block;background:var(--card);border-radius:14px;padding:16px 18px;text-decoration:none;height:100%;border:1px solid var(--line)}
+.posts a:hover{border-color:var(--co)}
+.posts small{color:var(--co);font-weight:700;font-size:13px}
+.posts b{display:block;font-size:16px;line-height:1.5}
+@media(max-width:860px){.posts{grid-template-columns:1fr}}
+.more{margin-top:18px;display:inline-block;font-weight:700}
+.contact{background:var(--co);color:#fff}
+.contact h2{font-size:clamp(28px,3.8vw,44px)}
+.contact > .wrap > p{color:#ffe9e4;margin:10px 0 0}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.cgrid a{background:#fff;color:#26302f;border-radius:18px;padding:20px 22px;text-decoration:none;display:block}
+.cgrid small{display:block;color:var(--co);font-weight:700;font-size:13px}
+.cgrid b{font-size:clamp(18px,2.2vw,22px);overflow-wrap:anywhere}
+@media(max-width:820px){.cgrid{grid-template-columns:1fr}}
+footer{background:#1d2524;color:#a8b5b2;text-align:center;font-size:13px;padding:26px 16px}
+footer b{display:block;color:#fff;font-size:17px}
+@media(prefers-reduced-motion:no-preference){.ripple{animation:rip 4s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes rip{from{opacity:.55;transform:scale(.6)}to{opacity:0;transform:scale(1.25)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><circle cx="10" cy="12" r="8" fill="none" stroke="#f0644f" stroke-width="3"/><circle cx="17" cy="12" r="8" fill="none" stroke="#f5b72b" stroke-width="3"/><circle cx="24" cy="12" r="8" fill="none" stroke="#17998f" stroke-width="3"/></svg>音の和</a>
+    <ul class="menu"><li><a href="#class">クラス・料金</a></li><li><a href="#concert">発表会</a></li><li><a href="#lesson">レッスンのこだわり</a></li><li><a href="#blog">ブログ</a></li></ul>
+    <a class="tel-s" href="#contact">お問い合わせ</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div>
+      <span class="badge">ピアノ・リトミック研究センター認定教室</span>
+      <h1><span class="ib">ピアノと、</span><span class="ib">リトミックと、</span><span class="ib">ヨガ。</span><br><span class="ib">3つの輪で</span><span class="ib">育つ教室。</span></h1>
+      <p>淡路島・南あわじ市山添のピアノ・リトミック＆ヨガ教室『音の和』です。年少さんのプレ・ピアノから小学生、大人の方まで。地域の子どもたちの成長の手助けができればと願ってレッスンしています。</p>
+      <div class="btns"><a class="btn p" href="#contact">体験・お問い合わせ</a><a class="btn g" href="#class">クラスと料金</a></div>
+    </div>
+    <div class="rings" aria-label="ピアノ、リトミック、ヨガの3つの輪が重なる絵"><svg id="rings" viewBox="0 0 500 500"></svg></div>
+  </section>
+
+  <section class="band" id="class" style="padding-top:24px">
+    <div class="wrap">
+      <div class="sec-h"><h2>クラスと料金</h2><p>ピアノの料金・曜日は、体験やお問い合わせのときにご案内します。</p></div>
+      <div class="classes">
+        <div class="cls p">
+          <h3><i></i>ピアノ</h3>
+          <div class="item"><b>プレ・ピアノ</b><dl><dt>対象</dt><dd>年少さん</dd><dt>形式</dt><dd>グループレッスンから、1人でのお稽古へ</dd></dl></div>
+          <div class="item"><b>個人レッスン</b><dl><dt>対象</dt><dd>年中さん〜小学生、大人の方</dd><dt>内容</dt><dd>譜読み・脱力・表現。コンクールにも挑戦</dd></dl></div>
+        </div>
+        <div class="cls r">
+          <h3><i></i>リトミック</h3>
+          <div class="item"><b>グループレッスン</b><dl><dt>対象</dt><dd>1・2歳児</dd><dt>内容</dt><dd>音楽に合わせて体を動かし、リズム感や反応する力を育てます</dd></dl></div>
+          <div class="item"><b>出張リトミック</b><dl><dt>対象</dt><dd>幼稚園・保育園・小学校</dd><dt>料金</dt><dd><span class="yen">5,000円〜</span>（内容により相談）</dd></dl></div>
+        </div>
+        <div class="cls y">
+          <h3><i></i>ヨガ</h3>
+          <div class="item"><b>プライベートレッスン（音の和教室）</b><dl><dt>日時</dt><dd>要相談</dd><dt>内容</dt><dd>ベビー、子連れ、マタニティ、産後、キッズ、大人</dd><dt>料金</dt><dd><span class="yen">1時間 5,000円</span>（5名まで。6名以上は1人1,000円追加）</dd></dl></div>
+          <div class="item"><b>やさしいヨガ（さんゆー館教室）</b><dl><dt>日時</dt><dd>毎週木曜日 11:00〜12:00</dd><dt>料金</dt><dd><span class="yen">都度払い 1,200円</span>／<span class="yen">月払い 1,000円</span></dd><dt>その他</dt><dd>マット貸出しあり</dd></dl></div>
+        </div>
+      </div>
+      <div class="out">
+        <div><h3>イベント講師のご依頼</h3><ul><li>出張ヨガ教室</li><li>出張リトミック教室</li><li>幼稚園・保育園・小学校のリトミック教室</li></ul></div>
+        <div><span class="yen">5,000円〜</span><br>内容によりご相談ください</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band concert" id="concert">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="35" cy="50" r="28" fill="none" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="5"/><circle cx="65" cy="50" r="28" fill="none" stroke="#fff" stroke-width="5"/></svg>
+    <div class="wrap">
+      <div>
+        <h2><span class="ib">発表会</span><span class="ib">「音の和コンサート」</span></h2>
+        <p>毎年12月の発表会。ソロのほか、親子連弾・姉妹連弾・リレー連弾、小学3〜6年生によるフィナーレまで、みんなでつくるステージです。会場にはロゴをモチーフにしたバナースタンドの撮影スポットも。</p>
+        <ul><li>親子連弾は毎年恒例</li><li>リレー連弾</li><li>フィナーレ合唱・合奏</li></ul>
+      </div>
+      <div class="no">第10回<br><small>今年12月の発表会</small></div>
+    </div>
+  </section>
+
+  <section class="band" id="lesson">
+    <div class="wrap">
+      <div class="sec-h"><h2>生徒さんの挑戦</h2><p>結果を急がせるのではなく、コツコツの積み重ね。その先に、うれしい報告が届いています。</p></div>
+      <div class="prize">
+        <div class="pz"><small>ブルグミュラーコンクール</small><b>予選通過</b><p>ブルグミュラーが大好きな3年生。25の練習曲の弾き納めに出場し、高得点で予選通過。</p></div>
+        <div class="pz"><small>ブルグミュラーコンクール</small><b>特別賞</b><p>予選通過の3年生が、地区の全部門で最高得点として特別賞も受賞。</p></div>
+        <div class="pz"><small>ブルグミュラーコンクール 1・2年生B部門</small><b>奨励賞</b><p>小学1年生、初めてのコンクール。最後まできちっと弾く目標を達成。</p></div>
+      </div>
+      <div class="points">
+        <div class="pt"><b>最初から両手で譜読み</b><p>楽譜から目を離さない「ブラインドタッチ」を徹底。手づくりの練習グッズも使います。</p></div>
+        <div class="pt"><b>脱力と美しい音色</b><p>腕の重みを抜く感覚から。元気な音も、優しい音も出せるように。</p></div>
+        <div class="pt"><b>強弱を「考える」</b><p>p・mp・mf・f を数字に置き換えて、音の大きさをイメージ。年長さんから音楽をつくります。</p></div>
+        <div class="pt"><b>リトミック的な力</b><p>リズム感、即時反応、判断力、協調性。アンサンブルや連弾でのびていきます。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band soft-bg" id="blog">
+    <div class="wrap">
+      <div class="sec-h"><h2>ブログ「音の和が広がるレッスン」</h2><p>毎日のレッスンの様子を動画つきで更新しています。</p></div>
+      <ul class="posts" id="posts"></ul>
+      <a class="more" href="https://ameblo.jp/19800927hh/" target="_blank" rel="noopener">ブログをもっと見る →</a>
+    </div>
+  </section>
+
+  <section class="band contact" id="contact">
+    <div class="wrap">
+      <h2>お問い合わせ・体験</h2>
+      <p>教室のことをもっと知りたい、ご質問がある方など、電話、メール、LINE、Instagram、Facebook、いろいろなツールでお気軽にどうぞ。場所はGoogleで「ピアノ・リトミック＆ヨガ教室『音の和』」と検索してください。</p>
+      <div class="cgrid">
+        <a href="tel:08014444686"><small>お電話</small><b>080-1444-4686</b></a>
+        <a href="mailto:hikari0927@gmail.com"><small>メール</small><b>hikari0927@gmail.com</b></a>
+        <a href="https://lit.link/e99d9394-1d59-44da-b1b9-567d28248a4e" target="_blank" rel="noopener"><small>LINE・Instagram・Facebook</small><b>SNSまとめを見る</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>ピアノ・リトミック＆ヨガ教室『音の和』</b>
+  淡路島 南あわじ市山添 ／ 代表 林 光<br>
+  ※ このページはデザインの提案見本です。掲載内容は現在のブログから引用しています。
+</footer>
+
+<script>
+{
+  const posts=[
+    ["12月9日","年長さん インディアンのおどり","12986962774"],
+    ["12月8日","シューベルト 即興曲","12986869180"],
+    ["12月3日","姉妹連弾 好きすぎて滅！","12986375865"],
+    ["12月1日","リレー連弾","12986195783"],
+    ["11月26日","小4 ブルグミュラー やさしい花","12985676711"],
+    ["11月16日","親子連弾","12984642293"]];
+  document.getElementById('posts').innerHTML=posts.map(p=>`<li><a href="https://ameblo.jp/19800927hh/entry-${p[2]}.html" target="_blank" rel="noopener"><small>${p[0]}</small><b>${p[1]}</b></a></li>`).join('');
+
+  const rings=[["ピアノ","#f0644f",180,215],["リトミック","#f5b72b",320,215],["ヨガ","#17998f",250,335]];
+  let o='';
+  rings.forEach(([n,c,x,y])=>{o+=`<circle class="ripple" cx="${x}" cy="${y}" r="120" fill="none" stroke="${c}" stroke-width="3" style="animation-delay:${x*5}ms"/>`});
+  rings.forEach(([n,c,x,y])=>{o+=`<circle cx="${x}" cy="${y}" r="120" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="16"/>`});
+  const lab=[["ピアノ",130,170],["リトミック",370,170],["ヨガ",250,420]];
+  lab.forEach(([n,x,y],i)=>{o+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="900" fill="${rings[i][1]}" font-family="Zen Maru Gothic, sans-serif" style="paint-order:stroke;stroke:var(--bg);stroke-width:6px">${n}</text>`});
+  o+=`<circle cx="250" cy="255" r="56" fill="var(--bg)"/><text x="250" y="270" text-anchor="middle" font-size="40" font-weight="900" fill="var(--ink)" font-family="Zen Maru Gothic, sans-serif">音の和</text>`;
+  const notes=[[70,70,"#f0644f"],[430,60,"#17998f"],[455,300,"#f5b72b"],[40,330,"#17998f"],[120,460,"#f5b72b"],[400,450,"#f0644f"]];
+  notes.forEach(([x,y,c],i)=>{o+=`<g transform="translate(${x} ${y}) rotate(${i%2?12:-12})" fill="${c}"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-20)"/><rect x="8" y="-38" width="3.5" height="38"/>${i%3==0?'<path d="M11.5 -38 q14 6 10 22 q-2 -12 -10 -12z"/>':''}</g>`});
+  document.getElementById('rings').innerHTML=o;
+}
+</script>
+</body>
+</html>
