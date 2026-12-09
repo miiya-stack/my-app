@@ -518,7 +518,7 @@ function renderDay(refit = true, home = false) {
           if (e.duty)
             return `<button type="button" class="vev duty short" data-ev="${esc(e.id)}"
               aria-label="${esc(dutyText(e.duty))}（${esc(e.title)}）" title="${esc(dutyText(e.duty))}（${esc(e.title)}）" style="${pos}">
-              <span class="ttl"><b>${e.duty.kind === "送り" ? "送る" : "迎える"}</b> <wbr>${e.duty.kids
+              <span class="ttl"><b>${e.duty.kind === "送り" ? "送る" : "迎え"}</b> <wbr>${e.duty.kids
                 .map((k) => `<span class="who" style="--wc:${k.color}">${esc(k.name)}</span>`)
                 .join(" ")}</span></button>`;
           const others = e.memberIds.filter((id) => id !== m.id).map(memberById).filter(Boolean);
