@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>みきゅう歯科</title>
+<meta name="claude:search" content="徳島市西須賀町の歯科医院のホームページのデザイン案。診察券をかたどったカードに医院名、電話番号、受付の終了時刻を大きく載せ、診療案内、診療時間、初めての方への流れ、アクセス、電話予約を1ページにまとめた、白地に藍色と珊瑚色の清潔でやさしい歯医者さんのサイトです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  編集メモ：「仮」の印がついた所は、いただいた情報（医院名・評価・住所・電話・19:00終了）に無かった内容です。
+  実際の内容に書き換えたら、class="kari" と「仮」の印を消してください。
+-->
+<style>
+/* VOICE  やさしく、清潔。ひらがなの医院名に合わせて、こわくない歯医者さん
+   IDEA   受付で受け取る「診察券」。医院名・電話・診療時間がひと目でわかる一枚
+   PICTURE 大きな診察券のカード。歯のマーク、電話番号、本日の受付終了時刻
+   COLOUR 白 #fff、藍 #1d4f7a、珊瑚 #f07f63、淡い水色 #eaf3fa、墨 #1c2733
+   TYPE   M PLUS Rounded 1c（見出し）+ Zen Kaku Gothic New（本文）
+   LAYOUT 上に医院名と説明、その下に横長の診察券。スマホは文字→カード→ボタンの順に縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1c2733,#e9eef4);--soft:light-dark(#566372,#aab6c3);--ai:light-dark(#1d4f7a,#7fb4e2);--aibg:#1d4f7a;--coral:light-dark(#d9573a,#ff9b80);--coralbg:#f07f63;--sky:light-dark(#eaf3fa,#16222e);--line:light-dark(#dfe7ef,#263443);--card:light-dark(#fff,#141f2a);--kari:light-dark(#fff3c4,#4a3f12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;line-height:1.35;margin:0;text-wrap:balance}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,8vw,96px) 0}
+.ib{display:inline-block}
+.kari{background:var(--kari);border-radius:4px;padding:0 4px}
+.kari-tag{display:inline-block;background:var(--kari);color:var(--ink);font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;line-height:1.7;vertical-align:middle;white-space:nowrap}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none;color:var(--ai)}
+.logo b{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:21px;color:var(--ai);white-space:nowrap}
+.menu{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:500}
+.menu a{text-decoration:none;white-space:nowrap}
+.menu a:hover{color:var(--coral)}
+.tel-s{background:var(--coralbg);color:#fff;text-decoration:none;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
+@media(max-width:900px){.menu{display:none}}
+@media(max-width:380px){.tel-s span{display:none}}
+.hero{background:var(--sky);padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 56px;align-items:center}
+.hero h1{font-size:clamp(32px,4.6vw,52px);color:var(--ai)}
+.hero .lead{margin:16px 0 0;color:var(--soft);max-width:30em}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:22px}
+.stars{display:flex;gap:2px}
+.stars svg{width:20px;height:20px;display:block}
+.rate b{font-family:"M PLUS Rounded 1c";font-size:24px;line-height:1}
+.rate small{color:var(--soft);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:700}
+.btn.p{background:var(--coralbg);color:#fff}
+.btn.g{background:var(--card);color:var(--ai);border:1.5px solid var(--ai)}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(29,79,122,.45);overflow:hidden;border:1px solid var(--line)}
+.card .top{background:var(--aibg);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;flex-wrap:wrap}
+.card .top span{font-size:13px;letter-spacing:.1em;color:#cfe2f3}
+.card .top b{font-family:"M PLUS Rounded 1c";font-size:22px;white-space:nowrap}
+.card .body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 22px;padding:22px;align-items:center}
+.tooth{width:88px;height:88px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
+.tooth svg{width:60px;height:60px}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}
+.card dt{color:var(--soft);font-size:13px;white-space:nowrap;padding-top:3px}
+.card dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.card dd.tel{font-family:"M PLUS Rounded 1c";font-size:clamp(22px,3vw,28px);color:var(--ai);line-height:1.3}
+.card .today{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-top:1px dashed var(--line);padding-top:16px}
+.dot{width:12px;height:12px;border-radius:50%;background:#2fb36b;flex:none}
+.dot.off{background:#9aa6b2}
+.card .today b{font-size:18px}
+.card .today small{color:var(--soft);font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0 22px 22px}
+.slots div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 0;font-size:13px;line-height:1.4}
+.slots div i{display:block;font-style:normal;color:var(--coral);font-weight:700;font-size:15px}
+@media(max-width:460px){.card .body{grid-template-columns:1fr}.tooth{width:64px;height:64px}.tooth svg{width:44px;height:44px}.slots{gap:4px;padding:0 14px 18px}.slots div{font-size:12px}}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px;margin-bottom:34px}
+.sec-h h2{font-size:clamp(28px,3.6vw,40px);color:var(--ai)}
+.sec-h p{margin:0;color:var(--soft);max-width:34em}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 16px;align-items:start}
+.mi .ic{color:var(--ai);grid-row:1/3;width:52px;height:52px;border-radius:14px;background:var(--sky);display:grid;place-items:center}
+.mi .ic svg{width:30px;height:30px}
+.mi h3{font-size:19px}
+.mi p{margin:0;font-size:15px;color:var(--soft)}
+@media(max-width:900px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.menu-grid{grid-template-columns:1fr}}
+.note{font-size:13px;color:var(--soft);margin:18px 0 0}
+.alt{background:var(--sky)}
+.hours{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.tbl{overflow-x:auto;background:var(--card);border-radius:18px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:14px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{color:var(--ai);font-size:14px}
+tbody th{text-align:left;padding-left:18px;font-weight:700}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td.o{color:var(--coral);font-weight:700;font-size:18px}
+td.x{color:var(--soft)}
+@media(max-width:600px){table{min-width:0;font-size:13px}th,td{padding:10px 2px}tbody th{padding-left:10px;font-size:12px}td.o{font-size:14px}}
+.info{display:grid;gap:12px}
+.info div{background:var(--card);border-radius:16px;padding:18px 20px;border:1px solid var(--line)}
+.info b{display:block;color:var(--ai);margin-bottom:2px}
+.info p{margin:0;font-size:15px}
+@media(max-width:860px){.hours{grid-template-columns:1fr}}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:f}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;counter-increment:f}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--aibg);color:#fff;font-weight:800;font-family:"M PLUS Rounded 1c";margin-bottom:10px}
+.flow b{display:block;font-family:"M PLUS Rounded 1c";font-size:18px;margin-bottom:4px}
+.flow span{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.bring{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
+.bring li{background:var(--sky);border-radius:999px;padding:6px 16px;font-size:15px}
+.access{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:stretch}
+.access dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px 16px;margin:0;align-content:start}
+.access dt{color:var(--ai);font-weight:700}
+.access dd{margin:0}
+.mapbox{background:var(--sky);border-radius:18px;min-height:280px;display:grid;place-items:center;padding:24px;text-align:center;border:1px solid var(--line)}
+.mapbox svg{width:100%;max-width:360px;height:auto;display:block;margin:0 auto 14px}
+@media(max-width:860px){.access{grid-template-columns:1fr}}
+.cta{background:var(--aibg);color:#fff;text-align:center}
+.cta h2{font-size:clamp(28px,3.8vw,42px)}
+.cta p{margin:12px auto 26px;max-width:30em;color:#d2e3f2}
+.cta .big{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#1d4f7a;border-radius:22px;padding:18px 36px;text-decoration:none}
+.cta .big small{font-size:14px;color:#566372}
+.cta .big b{font-family:"M PLUS Rounded 1c";font-size:clamp(30px,6vw,46px);line-height:1.2;white-space:nowrap}
+footer{background:#12263a;color:#a9bccd;text-align:center;font-size:13px;padding:28px 16px}
+footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-6-5-16-5-20 2-4 7-1 15 2 21 2 5 3 13 5 18 2 4 6 4 7-1l3-11c1-3 5-3 6 0l3 11c1 5 5 5 7 1 2-5 3-13 5-18 3-6 6-14 2-21-4-7-14-7-20-2z" fill="currentColor"/></svg><b>みきゅう歯科</b></a>
+    <ul class="menu"><li><a href="#menu">診療案内</a></li><li><a href="#hours">診療時間</a></li><li><a href="#first">初めての方へ</a></li><li><a href="#access">アクセス</a></li></ul>
+    <a class="tel-s" href="tel:0886696464"><span>電話 </span>088-669-6464</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hgrid">
+      <div>
+        <h1><span class="ib">西須賀町の、</span><span class="ib">かかりつけの</span><span class="ib">歯医者さん。</span></h1>
+        <p class="lead">徳島市西須賀町下中須の歯科医院です。むし歯の治療から、歯のクリーニング、定期検診まで。気になることがあれば、まずはお電話でご相談ください。</p>
+        <div class="rate" aria-label="Googleの評価 5点中4.1、口コミ16件">
+          <div class="stars" id="stars"></div>
+          <b>4.1</b><small>Googleの口コミ（16件）</small>
+        </div>
+        <div class="btns"><a class="btn p" href="tel:0886696464">電話で予約する</a><a class="btn g" href="#access">アクセスを見る</a></div>
+      </div>
+
+      <div class="card" aria-label="診察券の形をした医院情報">
+        <div class="top"><span>診察券</span><b>みきゅう歯科</b></div>
+        <div class="body">
+          <div class="tooth"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-6-5-16-5-20 2-4 7-1 15 2 21 2 5 3 13 5 18 2 4 6 4 7-1l3-11c1-3 5-3 6 0l3 11c1 5 5 5 7 1 2-5 3-13 5-18 3-6 6-14 2-21-4-7-14-7-20-2z" fill="#fff" stroke="#1d4f7a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 22c2-4 6-5 9-3" fill="none" stroke="#f07f63" stroke-width="3.5" stroke-linecap="round"/></svg></div>
+          <dl>
+            <dt>電話</dt><dd class="tel"><a href="tel:0886696464" style="text-decoration:none">088-669-6464</a></dd>
+            <dt>住所</dt><dd>徳島市西須賀町下中須83-15</dd>
+          </dl>
+          <div class="today"><span class="dot" id="dot"></span><b id="today-text">受付は19:00まで</b><small id="today-sub">診療の終了時刻 19:00</small></div>
+        </div>
+        <div class="slots" id="slots" aria-label="曜日ごとの診療（仮）"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="menu">
+    <div class="wrap">
+      <div class="sec-h"><h2>診療案内</h2><p>お口のことは、なんでもご相談ください。<span class="kari-tag">仮</span> 下の項目は一般的な歯科の診療内容です。実際の内容に合わせて変えてください。</p></div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="hours">
+    <div class="wrap">
+      <div class="sec-h"><h2>診療時間</h2><p>わかっているのは「19:00 診療終了」です。<span class="kari-tag">仮</span> 開始時刻・お昼休み・休診日は実際の時間に書き換えてください。</p></div>
+      <div class="hours">
+        <div class="tbl">
+          <table>
+            <thead><tr><th scope="col">時間</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th><th>日</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="kari">9:00</span>〜<span class="kari">12:30</span></th><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="x">休</td></tr>
+              <tr><th scope="row"><span class="kari">14:30</span>〜19:00</th><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="o">●</td><td class="x"><span class="kari">休</span></td><td class="x">休</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info">
+          <div><b>ご予約</b><p>お電話でご予約ください。急な痛みの方もまずはお電話を。<br><a href="tel:0886696464">088-669-6464</a></p></div>
+          <div><b>休診日</b><p><span class="kari">日曜・祝日</span></p></div>
+          <div><b>最終受付</b><p><span class="kari">18:30</span>（診療は19:00まで）</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="first">
+    <div class="wrap">
+      <div class="sec-h"><h2>初めての方へ</h2><p>はじめての歯医者さんは緊張しますよね。来院からお会計までの流れです。</p></div>
+      <ol class="flow">
+        <li><b>お電話で予約</b><span>ご都合のよい日時と、気になる症状をお伝えください。</span></li>
+        <li><b>受付・問診票</b><span>保険証をお出しいただき、問診票にご記入ください。</span></li>
+        <li><b>検査・ご説明</b><span>お口の中を確認し、治療の内容をご説明します。</span></li>
+        <li><b>治療・お会計</b><span>次回のご予約をお取りして、お会計です。</span></li>
+      </ol>
+      <ul class="bring" aria-label="お持ちいただくもの"><li>保険証（マイナ保険証）</li><li>お薬手帳（お持ちの方）</li><li>各種医療証（お持ちの方）</li></ul>
+    </div>
+  </section>
+
+  <section class="band alt" id="access">
+    <div class="wrap">
+      <div class="sec-h"><h2>アクセス</h2></div>
+      <div class="access">
+        <dl>
+          <dt>医院名</dt><dd>みきゅう歯科</dd>
+          <dt>住所</dt><dd>徳島県徳島市西須賀町下中須83-15</dd>
+          <dt>電話</dt><dd><a href="tel:0886696464">088-669-6464</a></dd>
+          <dt>診療</dt><dd>19:00まで</dd>
+          <dt>駐車場</dt><dd><span class="kari">あり（○台）</span></dd>
+        </dl>
+        <div class="mapbox">
+          <div>
+            <svg viewBox="0 0 360 170" aria-hidden="true">
+              <rect x="0" y="120" width="360" height="50" fill="#c9dcec"/>
+              <rect x="0" y="138" width="360" height="12" fill="#a9c3d9"/>
+              <g fill="#fff"><rect x="30" y="142" width="24" height="4"/><rect x="90" y="142" width="24" height="4"/><rect x="150" y="142" width="24" height="4"/><rect x="210" y="142" width="24" height="4"/><rect x="270" y="142" width="24" height="4"/></g>
+              <rect x="110" y="44" width="140" height="76" rx="6" fill="#fff" stroke="#1d4f7a" stroke-width="3"/>
+              <path d="M100 48 L180 12 L260 48Z" fill="#1d4f7a"/>
+              <rect x="128" y="64" width="36" height="26" rx="4" fill="#eaf3fa" stroke="#1d4f7a" stroke-width="2"/>
+              <rect x="196" y="64" width="36" height="26" rx="4" fill="#eaf3fa" stroke="#1d4f7a" stroke-width="2"/>
+              <rect x="166" y="86" width="28" height="34" rx="3" fill="#f07f63"/>
+              <circle cx="180" cy="34" r="9" fill="#fff"/>
+              <g transform="translate(286 70)"><circle r="16" fill="#2fb36b"/><rect x="-2" y="14" width="4" height="36" fill="#6b4a2f"/></g>
+              <g transform="translate(66 76)"><circle r="14" fill="#2fb36b"/><rect x="-2" y="12" width="4" height="32" fill="#6b4a2f"/></g>
+            </svg>
+            <a class="btn p" href="https://www.google.com/maps/search/?api=1&query=%E3%81%BF%E3%81%8D%E3%82%85%E3%81%86%E6%AD%AF%E7%A7%91+%E5%BE%B3%E5%B3%B6%E5%B8%82%E8%A5%BF%E9%A0%88%E8%B3%80%E7%94%BA%E4%B8%8B%E4%B8%AD%E9%A0%8883-15" target="_blank" rel="noopener">Googleマップで開く</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band cta">
+    <div class="wrap">
+      <h2>ご予約・ご相談はお電話で</h2>
+      <p>「歯が痛い」「しみる」「検診を受けたい」など、どんなことでもお気軽にどうぞ。</p>
+      <a class="big" href="tel:0886696464"><small>みきゅう歯科</small><b>088-669-6464</b></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>みきゅう歯科</b>
+  徳島県徳島市西須賀町下中須83-15 ／ TEL 088-669-6464<br>
+  ※ このページはデザインの見本です。黄色い「仮」の部分は実際の内容に差し替えてください。
+</footer>
+
+<script>
+{
+  const star=f=>`<svg viewBox="0 0 24 24"><defs><linearGradient id="g${f}"><stop offset="${f}%" stop-color="#f5b72b"/><stop offset="${f}%" stop-color="#d5dde5"/></linearGradient></defs><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="url(#g${f})"/></svg>`;
+  document.getElementById('stars').innerHTML=[100,100,100,100,10].map(star).join('');
+
+  const menu=[
+    ["一般歯科","むし歯や歯の痛み、つめ物・かぶせ物のやり直しなど。","M12 3c-3-2-8-2-9 2-2 4 0 8 1 11 1 3 1 6 2 7 1 1 3 1 3-1l1-5h4l1 5c0 2 2 2 3 1 1-1 1-4 2-7 1-3 3-7 1-11-1-4-6-4-9-2z"],
+    ["予防・クリーニング","歯石取りと定期検診で、むし歯と歯周病を防ぎます。","M4 20l9-9M13 11l3-3 4 4-3 3zM15 5l4 4"],
+    ["歯周病","歯ぐきの腫れや出血、口臭が気になる方に。","M3 14c3-4 6-4 9 0s6 4 9 0M5 19c2-2 4-2 7 0s5 2 7 0"],
+    ["小児歯科","お子さまの歯の治療と、フッ素塗布などの予防。","M12 4a4 4 0 110 8 4 4 0 010-8zM5 21c1-4 4-6 7-6s6 2 7 6"],
+    ["入れ歯","合わない入れ歯の調整や、新しい入れ歯の作製。","M4 9c4-3 12-3 16 0v4c-4 3-12 3-16 0zM8 10v3M12 10v3M16 10v3"],
+    ["お口の相談","歯ならびや見た目など、気になることをご相談ください。","M4 5h16v11H9l-5 4zM8 10h8"]
+  ];
+  document.getElementById('menu-grid').innerHTML=menu.map(([t,d,p])=>`<div class="mi"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const days=["月","火","水","木","金","土","日"];
+  const open=[1,1,1,1,1,1,0];
+  const now=new Date();
+  const wd=(now.getDay()+6)%7;
+  document.getElementById('slots').innerHTML=days.map((d,i)=>`<div style="${i===wd?'outline:2px solid var(--coral);outline-offset:-2px':''}">${d}<i>${open[i]?'●':'休'}</i></div>`).join('');
+  const mins=now.getHours()*60+now.getMinutes();
+  const t=document.getElementById('today-text'),sub=document.getElementById('today-sub'),dot=document.getElementById('dot');
+  if(!open[wd]){t.textContent='本日は休診日です（仮）';dot.classList.add('off');sub.textContent='受付は19:00まで'}
+  else if(mins>=19*60){t.textContent='本日の診療は終了しました';dot.classList.add('off');sub.textContent='受付は19:00まで'}
+  else{t.textContent='本日は19:00まで';sub.textContent='ご予約はお電話で'}
+}
+</script>
+</body>
+</html>
