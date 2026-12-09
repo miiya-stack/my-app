@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
   {
@@ -35,342 +35,273 @@
   </script>
 </head>
 <body>
+  <div class="cursor" aria-hidden="true"></div>
 
-  <!-- ヘッダー -->
-  <header class="header" id="top">
-    <div class="header__inner">
-      <a href="#top" class="logo" aria-label="三條天羽歯科 トップへ">
-        <svg class="logo__mark" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="23" fill="#e6f4f3"/>
-          <path d="M16 14c-4 0-6 3.5-6 7.5 0 5 2.5 7 3.5 12 .6 3 1.4 6.5 3.5 6.5s2.4-3.5 3.2-6.5c.5-2 1.4-3 3.8-3s3.3 1 3.8 3c.8 3 1.1 6.5 3.2 6.5s2.9-3.5 3.5-6.5c1-5 3.5-7 3.5-12 0-4-2-7.5-6-7.5-3 0-4.5 1.6-8 1.6S19 14 16 14z" fill="#fff" stroke="#2a8c8a" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M30 19c1.6.5 2.6 1.8 2.8 3.6" fill="none" stroke="#f2a66a" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <span class="logo__text">
-          <span class="logo__name">三條天羽歯科</span>
-          <span class="logo__sub">SANJO AMAHA DENTAL CLINIC</span>
-        </span>
-      </a>
+  <!-- 上部リンク -->
+  <div class="topbar">
+    <a href="#medical" class="pill pill--coral">訪問歯科診療のご相談</a>
+    <a href="#access" class="topbar__link">アクセス</a>
+  </div>
 
-      <nav class="nav" id="nav" aria-label="メインメニュー">
-        <ul class="nav__list">
-          <li><a href="#about">医院について</a></li>
-          <li><a href="#medical">診療内容</a></li>
-          <li><a href="#hours">診療時間</a></li>
-          <li><a href="#access">アクセス</a></li>
-        </ul>
-        <a href="tel:0799424555" class="nav__tel">
-          <span class="nav__tel-label">ご予約・お問い合わせ</span>
-          <span class="nav__tel-num">0799-42-4555</span>
-        </a>
-      </nav>
-
-      <button class="menu-btn" id="menuBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+  <!-- ヘッダー（浮いた白いカード） -->
+  <header class="header" id="header">
+    <a href="#top" class="logo" aria-label="三條天羽歯科 トップへ">
+      <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8c-8 0-12 6.5-12 14 0 9.5 4.6 13.5 6.6 23 1.1 5.4 2.6 11 6.4 11s4.4-5.6 5.8-11c.9-3.6 2.4-5.4 5.2-5.4s4.3 1.8 5.2 5.4c1.4 5.4 2 11 5.8 11s5.3-5.6 6.4-11c2-9.5 6.6-13.5 6.6-23 0-7.5-4-14-12-14-5.6 0-8 3-12 3s-6.4-3-12-3z" fill="#3d9bd6"/><path d="M14 30c5-4 9-4 13 0s9 4 13 0 9-4 13 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M16 38c5-4 9-4 13 0s9 4 13 0 7-3 9-1.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".7"/></svg>
+      <span class="logo__text">
+        <span class="logo__name">三條天羽歯科</span>
+        <span class="logo__en">Sanjo Amaha Dental Clinic</span>
+      </span>
+    </a>
+    <nav class="nav" id="nav" aria-label="メインメニュー">
+      <ul class="nav__list">
+        <li><a href="#top" class="is-current">ホーム</a></li>
+        <li><a href="#medical">診療内容</a></li>
+        <li><a href="#feature">当院の特徴</a></li>
+        <li><a href="#first">はじめての方へ</a></li>
+        <li><a href="#access">アクセス</a></li>
+      </ul>
+    </nav>
+    <a href="tel:0799424555" class="header__tel">
+      <span class="header__tel-label">ご予約・お問い合わせ</span>
+      <span class="header__tel-num">0799-42-4555</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   </header>
 
-  <main>
-    <!-- ヒーロー -->
-    <section class="hero">
-      <div class="hero__bg" aria-hidden="true">
-        <svg class="hero__wave" viewBox="0 0 1440 200" preserveAspectRatio="none">
-          <path d="M0 120c120-40 240-60 360-40s240 80 360 80 240-60 360-80 240 0 360 40v80H0z" fill="#ffffff"/>
-          <path d="M0 150c160-30 320-40 480-20s320 60 480 50 320-50 480-40v60H0z" fill="#ffffff" opacity=".6"/>
-        </svg>
-      </div>
-      <div class="hero__inner">
-        <p class="hero__place">兵庫県 南あわじ市 市三條</p>
-        <h1 class="hero__title">
-          家族みんなの歯を、<br>
-          この町で、<span class="accent">ずっと</span>。
-        </h1>
-        <p class="hero__lead">
-          虫歯や歯周病の治療から、定期的な歯科健診、<br class="pc-only">
-          通院が難しい方への訪問診療まで。<br>
-          地域のかかりつけ歯科として、お口の健康をサポートします。
-        </p>
-        <div class="hero__actions">
-          <a href="tel:0799424555" class="btn btn--primary">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>
-            お電話でのご予約 0799-42-4555
-          </a>
-          <a href="#hours" class="btn btn--ghost">診療時間を見る</a>
-        </div>
-        <ul class="hero__badges">
-          <li><span>P</span>無料駐車場 7台</li>
-          <li><span>🚌</span>「三條」バス停 徒歩約3〜4分</li>
-          <li><span>♿</span>バリアフリー対応</li>
-        </ul>
-      </div>
-    </section>
+  <!-- 右端固定：診療時間タブ -->
+  <button class="side-tab" id="sideTab" aria-controls="hoursPanel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>診療時間</span>
+  </button>
+  <aside class="hours-panel" id="hoursPanel" aria-label="診療時間" aria-hidden="true">
+    <button class="hours-panel__close" id="panelClose" aria-label="閉じる">×</button>
+    <p class="hours-panel__title">診療時間</p>
+    <div class="schedule-slot"></div>
+    <a href="tel:0799424555" class="hours-panel__tel">☎ 0799-42-4555</a>
+  </aside>
 
-    <!-- 本日の診療 -->
-    <section class="today" aria-live="polite">
-      <div class="today__inner">
-        <p class="today__label">本日の診療</p>
-        <p class="today__status" id="todayStatus">—</p>
-        <p class="today__note">※臨時休診となる場合があります。受診前にお電話でご確認ください。</p>
+  <main id="top">
+    <!-- メインビジュアル -->
+    <section class="mv">
+      <div class="mv__side" aria-hidden="true">
+        <div class="mv__logo">
+          <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8c-8 0-12 6.5-12 14 0 9.5 4.6 13.5 6.6 23 1.1 5.4 2.6 11 6.4 11s4.4-5.6 5.8-11c.9-3.6 2.4-5.4 5.2-5.4s4.3 1.8 5.2 5.4c1.4 5.4 2 11 5.8 11s5.3-5.6 6.4-11c2-9.5 6.6-13.5 6.6-23 0-7.5-4-14-12-14-5.6 0-8 3-12 3s-6.4-3-12-3z" fill="#3d9bd6"/><path d="M14 30c5-4 9-4 13 0s9 4 13 0 9-4 13 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M16 38c5-4 9-4 13 0s9 4 13 0 7-3 9-1.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".7"/></svg>
+          <p class="mv__logo-en">Sanjo Amaha<br>Dental Clinic</p>
+          <p class="mv__logo-ja">三條天羽歯科</p>
+        </div>
+        <p class="mv__copy">© SANJO AMAHA DENTAL CLINIC.</p>
       </div>
-    </section>
-
-    <!-- 医院について / 特徴 -->
-    <section class="section about" id="about">
-      <div class="container">
-        <div class="section__head">
-          <p class="section__en">About</p>
-          <h2 class="section__title">三條天羽歯科の想い</h2>
+      <div class="mv__visual">
+        <!-- 医院の写真に差し替える場合は images/hero.svg を写真ファイルに置き換えてください -->
+        <img src="images/hero.svg" alt="" class="mv__img">
+        <div class="mv__text">
+          <h1 class="mv__title">家族の歯を、<br>この町で、<br class="sp-only">ずっと。</h1>
+          <p class="mv__lead">南あわじ・市三條の<br class="sp-only">かかりつけ歯科です</p>
         </div>
-        <p class="about__lead">
-          南あわじ市市三條で、地域の皆さまの「かかりつけ歯科」として。<br>
-          小さなお子さまからご高齢の方まで、どなたにも安心して通っていただける歯科医院を目指しています。
-        </p>
-
-        <div class="features">
-          <article class="feature">
-            <div class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e6f4f3"/><path d="M18 40h28M22 40V28l10-8 10 8v12" fill="none" stroke="#2a8c8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 40v-6h6v6" fill="none" stroke="#f2a66a" stroke-width="3" stroke-linejoin="round"/></svg>
-            </div>
-            <h3 class="feature__title">地域密着の<br>かかりつけ歯科</h3>
-            <p class="feature__text">一般的な虫歯・歯周病治療から歯科健診、健康相談まで、身近な歯のお悩みにお応えします。保険診療に対応しています。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fdeee2"/><path d="M14 38h30l6-8h-8l-4-8H24v16" fill="none" stroke="#e08a4c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="42" r="4" fill="#fff" stroke="#e08a4c" stroke-width="3"/><circle cx="42" cy="42" r="4" fill="#fff" stroke="#e08a4c" stroke-width="3"/></svg>
-            </div>
-            <h3 class="feature__title">通院が難しい方へ<br>訪問歯科診療</h3>
-            <p class="feature__text">ご自宅や施設で療養中など、歯科医院への通院が難しい方のもとへ伺い、診療を行います。まずはお電話でご相談ください。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e8f0fb"/><circle cx="32" cy="20" r="4" fill="#3b6fb6"/><path d="M32 26v12h10l4 10M32 32h-8" fill="none" stroke="#3b6fb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 36a10 10 0 1 0 12 12" fill="none" stroke="#3b6fb6" stroke-width="3" stroke-linecap="round"/></svg>
-            </div>
-            <h3 class="feature__title">バリアフリー・<br>やさしい院内環境</h3>
-            <p class="feature__text">バリアフリーに対応し、視覚に障がいのある方への配慮も行っています。車いすの方やご高齢の方も安心してお越しください。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#eef6e6"/><rect x="16" y="24" width="32" height="18" rx="5" fill="none" stroke="#5c9a3a" stroke-width="3"/><path d="M20 24l3-6h18l3 6" fill="none" stroke="#5c9a3a" stroke-width="3" stroke-linejoin="round"/><text x="32" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#5c9a3a" font-family="sans-serif">P</text></svg>
-            </div>
-            <h3 class="feature__title">無料駐車場7台<br>バス停からも近く</h3>
-            <p class="feature__text">お車での通院に便利な無料駐車場を7台分ご用意。淡路交通「三條」バス停から徒歩約3〜4分です。</p>
-          </article>
+        <div class="mv__today">
+          <p class="mv__today-label">本日の診療</p>
+          <p class="mv__today-status" id="todayStatus">—</p>
         </div>
+        <div class="mv__curve" aria-hidden="true"></div>
       </div>
     </section>
 
     <!-- 診療内容 -->
-    <section class="section medical" id="medical">
+    <section class="medical" id="medical">
       <div class="container">
-        <div class="section__head">
-          <p class="section__en">Medical</p>
-          <h2 class="section__title">診療内容</h2>
+        <div class="medical__head">
+          <h2 class="title-l">診療内容</h2>
+          <p class="medical__lead">当院では、虫歯や歯周病の治療をはじめとする一般・保険診療のほか、<br class="pc-only">歯科健診や健康相談、通院が難しい方への訪問歯科診療に対応しています。</p>
         </div>
-
-        <div class="medical__grid">
-          <article class="m-card">
-            <div class="m-card__num">01</div>
-            <h3 class="m-card__title">一般歯科・虫歯治療</h3>
-            <p class="m-card__text">「歯が痛む」「しみる」「詰め物が取れた」など、歯のトラブルはお早めにご相談ください。お口の状態をわかりやすくご説明したうえで治療を進めます。</p>
-            <ul class="m-card__tags"><li>虫歯</li><li>しみる・痛む</li><li>詰め物が取れた</li></ul>
-          </article>
-          <article class="m-card">
-            <div class="m-card__num">02</div>
-            <h3 class="m-card__title">歯周病治療</h3>
-            <p class="m-card__text">歯ぐきの腫れや出血、口臭は歯周病のサインかもしれません。歯周病は歯を失う大きな原因のひとつ。検査とクリーニングで進行を防ぎ、健康な歯ぐきを保ちます。</p>
-            <ul class="m-card__tags"><li>歯ぐきの出血</li><li>歯石除去</li><li>口臭</li></ul>
-          </article>
-          <article class="m-card">
-            <div class="m-card__num">03</div>
-            <h3 class="m-card__title">歯科健診・健康相談</h3>
-            <p class="m-card__text">痛みがなくても、定期的な健診で早期発見・早期治療を。歯みがきの方法やお口のケア、気になることがあればお気軽にご相談ください。</p>
-            <ul class="m-card__tags"><li>定期健診</li><li>予防</li><li>セルフケア指導</li></ul>
-          </article>
-          <article class="m-card m-card--accent">
-            <div class="m-card__num">04</div>
-            <h3 class="m-card__title">訪問歯科診療</h3>
-            <p class="m-card__text">寝たきりの方、足腰が不自由な方、施設に入所されている方など、通院が難しい方のご自宅・施設へ伺います。ご家族やケアマネジャーさまからのご相談も承ります。</p>
-            <a href="tel:0799424555" class="m-card__link">訪問診療のご相談はお電話で →</a>
-          </article>
-        </div>
-        <p class="medical__note">※各種保険診療に対応しています。治療内容の詳細はお気軽にお問い合わせください。</p>
+        <ul class="m-cards">
+          <li class="m-card">
+            <svg class="m-card__ill" viewBox="0 0 120 120" aria-hidden="true">
+              <path d="M24 70h6M27 67v6M92 30h8M96 26v8" stroke="#ccd3d8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M44 28c-9 0-13 7-13 15 0 10 5 14 7 24 1.2 6 2.8 13 7 13s4.8-7 6.4-13c1-4 2.6-6 5.6-6s4.6 2 5.6 6c1.6 6 2.2 13 6.4 13s5.8-7 7-13c2-10 7-14 7-24 0-8-4-15-13-15-6 0-8.6 3.2-13 3.2S50 28 44 28z" fill="#fff" stroke="#3b3f44" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M54 40l12 10M66 40L54 50" stroke="#f07c6c" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <p class="m-card__title">一般歯科<br>虫歯治療</p>
+            <p class="m-card__text">しみる・痛む・詰め物が取れたなど、歯のトラブルはお早めに。</p>
+          </li>
+          <li class="m-card">
+            <svg class="m-card__ill" viewBox="0 0 120 120" aria-hidden="true">
+              <path d="M44 34c-9 0-13 7-13 15 0 10 5 14 7 24 1.2 6 2.8 13 7 13s4.8-7 6.4-13c1-4 2.6-6 5.6-6s4.6 2 5.6 6c1.6 6 2.2 13 6.4 13s5.8-7 7-13c2-10 7-14 7-24 0-8-4-15-13-15-6 0-8.6 3.2-13 3.2S50 34 44 34z" fill="#fff" stroke="#3b3f44" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M31 50c8 6 16 2 29 2s21 4 29-2c0-9-5-16-13-16-6 0-8.6 3.2-13 3.2S50 34 44 34c-8 0-13 7-13 16z" fill="#f9a99d" stroke="#3b3f44" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M22 24l5 5M98 24l-5 5M60 16v7" stroke="#ccd3d8" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <p class="m-card__title">歯周病治療</p>
+            <p class="m-card__text">歯ぐきの腫れや出血、口臭が気になる方はご相談ください。</p>
+          </li>
+          <li class="m-card">
+            <svg class="m-card__ill" viewBox="0 0 120 120" aria-hidden="true">
+              <rect x="30" y="22" width="60" height="78" rx="8" fill="#fff" stroke="#3b3f44" stroke-width="3.2"/>
+              <rect x="46" y="16" width="28" height="12" rx="4" fill="#fff" stroke="#3b3f44" stroke-width="3.2"/>
+              <path d="M42 50l6 6 10-12M42 74l6 6 10-12" fill="none" stroke="#f07c6c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M66 52h14M66 76h14" stroke="#ccd3d8" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <p class="m-card__title">歯科健診<br>健康相談</p>
+            <p class="m-card__text">痛みがなくても定期的な健診で、早期発見・予防を。</p>
+          </li>
+          <li class="m-card">
+            <svg class="m-card__ill" viewBox="0 0 120 120" aria-hidden="true">
+              <path d="M20 60L60 28l40 32" fill="none" stroke="#3b3f44" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M30 54v42h60V54" fill="#fff" stroke="#3b3f44" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M60 64c6-8 18-2 12 7-3 4-12 10-12 10s-9-6-12-10c-6-9 6-15 12-7z" fill="#f9a99d" stroke="#3b3f44" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+            <p class="m-card__title">訪問歯科診療</p>
+            <p class="m-card__text">通院が難しい方のご自宅・施設へ伺います。ご家族からのご相談も。</p>
+          </li>
+        </ul>
+        <p class="note">※保険診療に対応しています。詳しくはお電話でお問い合わせください。</p>
       </div>
     </section>
 
-    <!-- 診療時間 -->
-    <section class="section hours" id="hours">
+    <!-- 当院の特徴 -->
+    <section class="feature" id="feature">
+      <div class="feature__wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 0h1440v40c-120 0-200 10-260 50-40-40-140-50-260-50s-220 10-260 70C620 50 520 40 400 40S180 50 140 90C100 50 60 40 0 40z" fill="#fff"/></svg>
+      </div>
       <div class="container">
-        <div class="section__head">
-          <p class="section__en">Hours</p>
-          <h2 class="section__title">診療時間</h2>
+        <h2 class="title-c title-c--white">当院の特徴</h2>
+        <div class="f-list">
+          <article class="f-item">
+            <p class="f-item__num">01</p>
+            <div class="f-item__img"><img src="images/feature1.svg" alt="" loading="lazy"></div>
+            <h3 class="f-item__title">地域に根ざした<br>かかりつけ歯科</h3>
+            <p class="f-item__text">南あわじ市市三條で、小さなお子さまからご高齢の方まで、ご家族みんなの歯を診ています。虫歯・歯周病の治療から歯科健診、健康相談まで、お口のことは何でもご相談ください。</p>
+          </article>
+          <article class="f-item">
+            <p class="f-item__num">02</p>
+            <div class="f-item__img"><img src="images/feature2.svg" alt="" loading="lazy"></div>
+            <h3 class="f-item__title">バリアフリー<br>やさしい院内環境</h3>
+            <p class="f-item__text">院内はバリアフリーに対応し、視覚に障がいのある方への配慮も行っています。車いすの方やご高齢の方も、安心してお越しください。</p>
+          </article>
+          <article class="f-item">
+            <p class="f-item__num">03</p>
+            <div class="f-item__img"><img src="images/feature3.svg" alt="" loading="lazy"></div>
+            <h3 class="f-item__title">無料駐車場7台<br>バス停から徒歩3〜4分</h3>
+            <p class="f-item__text">お車での通院に便利な無料駐車場を7台分ご用意しています。淡路交通「三條」バス停からも徒歩約3〜4分です。</p>
+          </article>
         </div>
+      </div>
+      <div class="feature__wave feature__wave--bottom" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120h1440V80c-120 0-200-10-260-50-40 40-140 50-260 50S700 70 660 10C620 70 520 80 400 80S180 70 140 30C100 70 60 80 0 80z" fill="#fff"/></svg>
+      </div>
+    </section>
 
-        <div class="hours__card">
-          <div class="table-wrap">
-            <table class="hours__table">
-              <caption class="visually-hidden">診療時間表</caption>
-              <thead>
-                <tr>
-                  <th scope="col">診療時間</th>
-                  <th scope="col" data-day="1">月</th>
-                  <th scope="col" data-day="2">火</th>
-                  <th scope="col" data-day="3">水</th>
-                  <th scope="col" data-day="4">木</th>
-                  <th scope="col" data-day="5">金</th>
-                  <th scope="col" data-day="6" class="sat">土</th>
-                  <th scope="col" data-day="0" class="sun">日・祝</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">9:00〜12:00</th>
-                  <td data-day="1"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="2"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="3"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="4"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="5"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="6"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="0"><span class="mark off" aria-label="休診">／</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">14:00〜18:30<small>（受付は18:00まで）</small></th>
-                  <td data-day="1"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="2"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="3"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="4"><span class="mark off" aria-label="休診">／</span></td>
-                  <td data-day="5"><span class="mark on" aria-label="診療">●</span></td>
-                  <td data-day="6"><span class="mark off" aria-label="休診">／</span></td>
-                  <td data-day="0"><span class="mark off" aria-label="休診">／</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <ul class="hours__notes">
-            <li><strong>休診日</strong>：木曜午後・土曜午後・日曜・祝日</li>
-            <li>午後の外来受付は <strong>18:00まで</strong> です。</li>
-            <li>診療時間の変更や臨時休診となる場合があります。受診前にお電話でのご確認をおすすめします。</li>
-          </ul>
-          <a href="tel:0799424555" class="hours__tel">
-            <span class="hours__tel-label">ご予約・お問い合わせ</span>
-            <span class="hours__tel-num">☎ 0799-42-4555</span>
-          </a>
+    <!-- 訪問歯科 -->
+    <section class="visit">
+      <div class="container visit__inner">
+        <div class="visit__body">
+          <p class="eyebrow">Home Visit</p>
+          <h2 class="visit__title">通院が難しい方へ<br>訪問歯科診療を<br class="sp-only">行っています</h2>
+          <p class="visit__text">寝たきりの方や足腰が不自由な方、施設に入所されている方など、歯科医院への通院が難しい方のご自宅・施設へ伺います。ご本人さまはもちろん、ご家族やケアマネジャーさまからのご相談も承ります。</p>
+          <a href="tel:0799424555" class="pill pill--coral pill--l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>訪問診療について電話で相談する</a>
+        </div>
+        <div class="visit__ill" aria-hidden="true">
+          <svg viewBox="0 0 300 240">
+            <circle cx="150" cy="120" r="110" fill="#e9f4fb"/>
+            <path d="M60 130L150 60l90 70" fill="none" stroke="#3d9bd6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M80 118v80h140v-80" fill="#fff" stroke="#3d9bd6" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M150 140c12-16 36-4 24 14-6 8-24 20-24 20s-18-12-24-20c-12-18 12-30 24-14z" fill="#f07c6c"/>
+          </svg>
         </div>
       </div>
     </section>
 
-    <!-- 初めての方へ -->
-    <section class="section first">
+    <!-- はじめての方へ -->
+    <section class="first" id="first">
       <div class="container">
-        <div class="section__head">
-          <p class="section__en">First Visit</p>
-          <h2 class="section__title">はじめての方へ</h2>
-        </div>
+        <h2 class="title-c">はじめての方へ</h2>
         <ol class="steps">
-          <li class="step">
-            <span class="step__num">STEP 1</span>
-            <h3 class="step__title">お電話でご予約</h3>
-            <p class="step__text">0799-42-4555 までお電話ください。急な痛みなどもまずはご相談ください。</p>
-          </li>
-          <li class="step">
-            <span class="step__num">STEP 2</span>
-            <h3 class="step__title">受付・問診</h3>
-            <p class="step__text">マイナ保険証または資格確認書をお持ちください。お薬手帳をお持ちの方はあわせてご提示ください。</p>
-          </li>
-          <li class="step">
-            <span class="step__num">STEP 3</span>
-            <h3 class="step__title">検査・ご説明</h3>
-            <p class="step__text">お口の状態を確認し、治療の内容や流れをわかりやすくご説明します。</p>
-          </li>
-          <li class="step">
-            <span class="step__num">STEP 4</span>
-            <h3 class="step__title">治療・メンテナンス</h3>
-            <p class="step__text">ご納得いただいてから治療を開始。治療後も定期健診で健康なお口を守ります。</p>
-          </li>
+          <li class="step"><p class="step__num">01</p><h3 class="step__title">お電話でご予約</h3><p class="step__text">0799-42-4555までお電話ください。急な痛みもまずはご相談を。</p></li>
+          <li class="step"><p class="step__num">02</p><h3 class="step__title">受付・問診</h3><p class="step__text">マイナ保険証または資格確認書と、お薬手帳をお持ちの方はご提示ください。</p></li>
+          <li class="step"><p class="step__num">03</p><h3 class="step__title">検査・ご説明</h3><p class="step__text">お口の状態を確認し、治療内容をわかりやすくご説明します。</p></li>
+          <li class="step"><p class="step__num">04</p><h3 class="step__title">治療・定期健診</h3><p class="step__text">ご納得いただいてから治療を開始。治療後も定期健診でお口を守ります。</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- アクセス -->
-    <section class="section access" id="access">
+    <!-- お知らせ -->
+    <section class="news" id="news">
       <div class="container">
-        <div class="section__head">
-          <p class="section__en">Access</p>
-          <h2 class="section__title">アクセス</h2>
-        </div>
-
-        <div class="access__grid">
-          <div class="access__map">
-            <iframe
-              title="三條天羽歯科の地図"
-              src="https://maps.google.com/maps?q=%E5%85%B5%E5%BA%AB%E7%9C%8C%E5%8D%97%E3%81%82%E3%82%8F%E3%81%98%E5%B8%82%E5%B8%82%E4%B8%89%E6%A2%9D1195-5&z=16&output=embed"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen></iframe>
-          </div>
-          <dl class="access__info">
-            <div>
-              <dt>医院名</dt>
-              <dd>三條天羽歯科</dd>
-            </div>
-            <div>
-              <dt>住所</dt>
-              <dd>〒656-0475<br>兵庫県南あわじ市市三條1195-5</dd>
-            </div>
-            <div>
-              <dt>電話番号</dt>
-              <dd><a href="tel:0799424555">0799-42-4555</a></dd>
-            </div>
-            <div>
-              <dt>バス</dt>
-              <dd>淡路交通「三條」バス停から徒歩約3〜4分</dd>
-            </div>
-            <div>
-              <dt>駐車場</dt>
-              <dd>あり（無料・7台）</dd>
-            </div>
-            <div>
-              <dt>設備</dt>
-              <dd>バリアフリー対応／視覚障がい者への配慮あり</dd>
-            </div>
-          </dl>
-        </div>
-        <p class="access__btn-wrap">
-          <a class="btn btn--outline" href="https://www.google.com/maps/search/?api=1&query=%E5%85%B5%E5%BA%AB%E7%9C%8C%E5%8D%97%E3%81%82%E3%82%8F%E3%81%98%E5%B8%82%E5%B8%82%E4%B8%89%E6%A2%9D1195-5" target="_blank" rel="noopener">Googleマップで開く</a>
-        </p>
+        <h2 class="title-c">お知らせ</h2>
+        <!-- 臨時休診などのお知らせはここに追加してください -->
+        <ul class="news__list">
+          <li class="news__item">
+            <time class="news__date" datetime="2026-12-09">2026.12.09</time>
+            <span class="news__cat">お知らせ</span>
+            <p class="news__title">ホームページを公開しました。</p>
+          </li>
+        </ul>
+        <p class="note">診療時間の変更や臨時休診となる場合があります。受診前にお電話でのご確認をおすすめします。</p>
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="cta">
-      <div class="container cta__inner">
-        <p class="cta__lead">歯のこと、お口のこと。<br class="sp-only">どうぞお気軽にご相談ください。</p>
-        <a href="tel:0799424555" class="cta__tel">0799-42-4555</a>
-        <p class="cta__sub">月・火・水・金 9:00〜12:00／14:00〜18:30　木・土 9:00〜12:00<br>休診日：日曜・祝日</p>
+    <!-- アクセス・診療時間 -->
+    <section class="access" id="access">
+      <div class="access__inner">
+        <div class="access__info">
+          <div class="access__logo">
+            <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8c-8 0-12 6.5-12 14 0 9.5 4.6 13.5 6.6 23 1.1 5.4 2.6 11 6.4 11s4.4-5.6 5.8-11c.9-3.6 2.4-5.4 5.2-5.4s4.3 1.8 5.2 5.4c1.4 5.4 2 11 5.8 11s5.3-5.6 6.4-11c2-9.5 6.6-13.5 6.6-23 0-7.5-4-14-12-14-5.6 0-8 3-12 3s-6.4-3-12-3z" fill="#3d9bd6"/><path d="M14 30c5-4 9-4 13 0s9 4 13 0 9-4 13 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M16 38c5-4 9-4 13 0s9 4 13 0 7-3 9-1.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".7"/></svg>
+            <span>
+              <span class="access__name">三條天羽歯科</span>
+              <span class="access__en">Sanjo Amaha Dental Clinic</span>
+            </span>
+          </div>
+          <p class="access__label">ご予約・お問い合わせ</p>
+          <a href="tel:0799424555" class="access__tel">0799-42-4555</a>
+
+          <div class="schedule" id="schedule">
+            <table class="schedule__table">
+              <caption class="visually-hidden">診療時間表</caption>
+              <thead>
+                <tr><th scope="col">診療時間</th><th data-day="1">月</th><th data-day="2">火</th><th data-day="3">水</th><th data-day="4">木</th><th data-day="5">金</th><th data-day="6">土</th><th data-day="0">日</th><th data-day="0" class="small">祝</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">9:00-12:00</th><td data-day="1"><i class="dot" aria-label="診療"></i></td><td data-day="2"><i class="dot" aria-label="診療"></i></td><td data-day="3"><i class="dot" aria-label="診療"></i></td><td data-day="4"><i class="dot" aria-label="診療"></i></td><td data-day="5"><i class="dot" aria-label="診療"></i></td><td data-day="6"><i class="dot" aria-label="診療"></i></td><td data-day="0"><i class="dash" aria-label="休診"></i></td><td data-day="0"><i class="dash" aria-label="休診"></i></td></tr>
+                <tr><th scope="row">14:00-18:30<small>受付18:00まで</small></th><td data-day="1"><i class="dot" aria-label="診療"></i></td><td data-day="2"><i class="dot" aria-label="診療"></i></td><td data-day="3"><i class="dot" aria-label="診療"></i></td><td data-day="4"><i class="dash" aria-label="休診"></i></td><td data-day="5"><i class="dot" aria-label="診療"></i></td><td data-day="6"><i class="dash" aria-label="休診"></i></td><td data-day="0"><i class="dash" aria-label="休診"></i></td><td data-day="0"><i class="dash" aria-label="休診"></i></td></tr>
+              </tbody>
+            </table>
+            <p class="schedule__note">休診日：木曜午後・土曜午後・日曜・祝日</p>
+          </div>
+
+          <p class="access__addr">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.6 7-12.2A7 7 0 0 0 5 9.8C5 15.4 12 22 12 22z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            〒656-0475 兵庫県南あわじ市市三條1195-5
+            <a class="pill pill--line" href="https://www.google.com/maps/search/?api=1&query=%E5%85%B5%E5%BA%AB%E7%9C%8C%E5%8D%97%E3%81%82%E3%82%8F%E3%81%98%E5%B8%82%E5%B8%82%E4%B8%89%E6%A2%9D1195-5" target="_blank" rel="noopener">マップを見る</a>
+          </p>
+          <ul class="access__list">
+            <li><span>バス</span>淡路交通「三條」バス停から徒歩約3〜4分</li>
+            <li><span>駐車場</span>あり（無料・7台）</li>
+            <li><span>設備</span>バリアフリー対応／視覚障がい者への配慮あり</li>
+          </ul>
+        </div>
+        <div class="access__map">
+          <iframe title="三條天羽歯科の地図" src="https://maps.google.com/maps?q=%E5%85%B5%E5%BA%AB%E7%9C%8C%E5%8D%97%E3%81%82%E3%82%8F%E3%81%98%E5%B8%82%E5%B8%82%E4%B8%89%E6%A2%9D1195-5&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer__inner">
-      <div>
-        <p class="footer__name">三條天羽歯科</p>
-        <p class="footer__addr">〒656-0475 兵庫県南あわじ市市三條1195-5<br>TEL 0799-42-4555</p>
-      </div>
+      <a href="#top" class="logo logo--white">
+        <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8c-8 0-12 6.5-12 14 0 9.5 4.6 13.5 6.6 23 1.1 5.4 2.6 11 6.4 11s4.4-5.6 5.8-11c.9-3.6 2.4-5.4 5.2-5.4s4.3 1.8 5.2 5.4c1.4 5.4 2 11 5.8 11s5.3-5.6 6.4-11c2-9.5 6.6-13.5 6.6-23 0-7.5-4-14-12-14-5.6 0-8 3-12 3s-6.4-3-12-3z" fill="#3d9bd6"/><path d="M14 30c5-4 9-4 13 0s9 4 13 0 9-4 13 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M16 38c5-4 9-4 13 0s9 4 13 0 7-3 9-1.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".7"/></svg>
+        <span class="logo__text"><span class="logo__name">三條天羽歯科</span><span class="logo__en">Sanjo Amaha Dental Clinic</span></span>
+      </a>
       <ul class="footer__nav">
-        <li><a href="#about">医院について</a></li>
-        <li><a href="#medical">診療内容</a></li>
-        <li><a href="#hours">診療時間</a></li>
-        <li><a href="#access">アクセス</a></li>
+        <li><a href="#top">ホーム</a></li><li><a href="#medical">診療内容</a></li><li><a href="#feature">当院の特徴</a></li><li><a href="#first">はじめての方へ</a></li><li><a href="#news">お知らせ</a></li><li><a href="#access">アクセス</a></li>
       </ul>
     </div>
-    <p class="footer__copy">&copy; <span id="year"></span> 三條天羽歯科</p>
+    <p class="footer__copy">© <span id="year"></span> SANJO AMAHA DENTAL CLINIC.</p>
   </footer>
 
-  <!-- スマホ用 固定電話ボタン -->
-  <a href="tel:0799424555" class="sp-call" aria-label="電話をかける 0799-42-4555">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>
-    電話で予約する
-  </a>
+  <!-- スマホ用 下部固定バー -->
+  <div class="sp-bar">
+    <a href="tel:0799424555" class="sp-bar__tel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>電話で予約</a>
+    <button class="sp-bar__hours" id="spHours" aria-controls="hoursPanel">診療時間</button>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
