@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>みきゅう歯科</title>
-<meta name="claude:search" content="徳島市西須賀町の歯科医院のホームページのデザイン案。診察券をかたどったカードに医院名、電話番号、受付の終了時刻を大きく載せ、診療案内、診療時間、初めての方への流れ、アクセス、電話予約を1ページにまとめた、白地にオレンジと茶色の、建物の外観に合わせたあたたかい歯医者さんのサイトです。">
+<meta name="claude:search" content="徳島市西須賀町の歯科医院のホームページのデザイン案。診察券をかたどったカードに医院名、電話番号、受付の終了時刻を大きく載せ、診療案内、診療時間、初めての方への流れ、アクセス、電話予約を1ページにまとめた、医院の外観写真を大きく載せ、外壁に合わせたテラコッタとベージュの配色にした、あたたかい歯医者さんのサイトです。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,11 +15,11 @@
 <style>
 /* VOICE  やさしく、清潔。ひらがなの医院名に合わせて、こわくない歯医者さん
    IDEA   受付で受け取る「診察券」。医院名・電話・診療時間がひと目でわかる一枚
-   PICTURE 大きな診察券のカード。歯のマーク、電話番号、本日の受付終了時刻
-   COLOUR 建物の外観に合わせて：白 #fff、焦げ茶オレンジ #8f4318、オレンジ #c4581a、淡いあんず色 #fdf1e6、墨 #2a1f18
+   PICTURE 医院の外観写真を大きく。その横に診察券のカード（電話番号、本日の受付終了時刻）
+   COLOUR 建物の外壁から：白 #fff、看板の茶 #9a5b3e、テラコッタ #b0552c、上の壁のベージュ #f7ece1、墨 #2a1f18
    TYPE   M PLUS Rounded 1c（見出し）+ Zen Kaku Gothic New（本文）
-   LAYOUT 上に医院名と説明、その下に横長の診察券。スマホは文字→カード→ボタンの順に縦積み */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110c);--ink:light-dark(#2a1f18,#f3e9e0);--soft:light-dark(#6b5a4d,#c3b2a3);--ai:light-dark(#9a4a1a,#f2a66b);--aibg:#8f4318;--coral:light-dark(#c25412,#ffab6e);--coralbg:#c4581a;--sky:light-dark(#fdf1e6,#24190f);--line:light-dark(#f0dfcf,#3a2a1d);--card:light-dark(#fff,#1e150e);--kari:light-dark(#fff3c4,#4a3f12)}
+   LAYOUT 左に医院名・説明と診察券、右に外観写真。スマホは文字→写真→診察券の順 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110c);--ink:light-dark(#2a1f18,#f3e9e0);--soft:light-dark(#6b5a4d,#c3b2a3);--ai:light-dark(#8a4e33,#efb48f);--aibg:#9a5b3e;--coral:light-dark(#a9562e,#ffae80);--coralbg:#b0552c;--sky:light-dark(#f7ece1,#241a12);--line:light-dark(#ecdccb,#3a2a1d);--card:light-dark(#fff,#1e150e);--kari:light-dark(#fff3c4,#4a3f12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -42,7 +42,11 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 @media(max-width:900px){.menu{display:none}}
 @media(max-width:380px){.tel-s span{display:none}}
 .hero{background:var(--sky);padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px)}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 56px;align-items:center}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t p" "c p";gap:32px 48px;align-items:start}
+.ht{grid-area:t}
+.hgrid>.card{grid-area:c}
+.photo{grid-area:p;margin:0;border-radius:22px;overflow:hidden;align-self:stretch;min-height:420px;background:#d9c2ae}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
 .hero h1{font-size:clamp(32px,4.6vw,52px);color:var(--ai)}
 .hero .lead{margin:16px 0 0;color:var(--soft);max-width:30em}
 .rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:22px}
@@ -54,8 +58,8 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:700}
 .btn.p{background:var(--coralbg);color:#fff}
 .btn.g{background:var(--card);color:var(--ai);border:1.5px solid var(--ai)}
-@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
-.card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(143,67,24,.45);overflow:hidden;border:1px solid var(--line)}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr;grid-template-areas:"t" "p" "c"}.photo{min-height:0;aspect-ratio:4/3}}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(154,91,62,.45);overflow:hidden;border:1px solid var(--line)}
 .card .top{background:var(--aibg);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;flex-wrap:wrap}
 .card .top span{font-size:13px;letter-spacing:.1em;color:#f6d9c2}
 .card .top b{font-family:"M PLUS Rounded 1c";font-size:22px;white-space:nowrap}
@@ -116,13 +120,15 @@ td.x{color:var(--soft)}
 .access dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px 16px;margin:0;align-content:start}
 .access dt{color:var(--ai);font-weight:700}
 .access dd{margin:0}
-.mapbox{background:var(--sky);border-radius:18px;min-height:280px;display:grid;place-items:center;padding:24px;text-align:center;border:1px solid var(--line)}
-.mapbox svg{width:100%;max-width:360px;height:auto;display:block;margin:0 auto 14px}
+.mapbox{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.mapbox img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 55%;display:block}
+.mapbox .cap{padding:16px 20px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.mapbox .cap p{margin:0;font-size:15px}
 @media(max-width:860px){.access{grid-template-columns:1fr}}
 .cta{background:var(--aibg);color:#fff;text-align:center}
 .cta h2{font-size:clamp(28px,3.8vw,42px)}
 .cta p{margin:12px auto 26px;max-width:30em;color:#f6dcc8}
-.cta .big{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#8f4318;border-radius:22px;padding:18px 36px;text-decoration:none}
+.cta .big{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#9a5b3e;border-radius:22px;padding:18px 36px;text-decoration:none}
 .cta .big small{font-size:14px;color:#6b5a4d}
 .cta .big b{font-family:"M PLUS Rounded 1c";font-size:clamp(30px,6vw,46px);line-height:1.2;white-space:nowrap}
 footer{background:#2a1a0f;color:#cdb8a6;text-align:center;font-size:13px;padding:28px 16px}
@@ -141,7 +147,7 @@ footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px
 <main id="top">
   <section class="hero">
     <div class="wrap hgrid">
-      <div>
+      <div class="ht">
         <h1><span class="ib">西須賀町の、</span><span class="ib">かかりつけの</span><span class="ib">歯医者さん。</span></h1>
         <p class="lead">徳島市西須賀町下中須の歯科医院です。むし歯の治療から、歯のクリーニング、定期検診まで。気になることがあれば、まずはお電話でご相談ください。</p>
         <div class="rate" aria-label="Googleの評価 5点中4.1、口コミ16件">
@@ -151,10 +157,12 @@ footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px
         <div class="btns"><a class="btn p" href="tel:0886696464">電話で予約する</a><a class="btn g" href="#access">アクセスを見る</a></div>
       </div>
 
+      <figure class="photo"><img src="img/exterior.jpg" alt="みきゅう歯科の外観。ベージュとテラコッタ色の2階建ての建物と、正面の駐車場"></figure>
+
       <div class="card" aria-label="診察券の形をした医院情報">
         <div class="top"><span>診察券</span><b>みきゅう歯科</b></div>
         <div class="body">
-          <div class="tooth"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-6-5-16-5-20 2-4 7-1 15 2 21 2 5 3 13 5 18 2 4 6 4 7-1l3-11c1-3 5-3 6 0l3 11c1 5 5 5 7 1 2-5 3-13 5-18 3-6 6-14 2-21-4-7-14-7-20-2z" fill="#fff" stroke="#9a4a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 22c2-4 6-5 9-3" fill="none" stroke="#e8893a" stroke-width="3.5" stroke-linecap="round"/></svg></div>
+          <div class="tooth"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-6-5-16-5-20 2-4 7-1 15 2 21 2 5 3 13 5 18 2 4 6 4 7-1l3-11c1-3 5-3 6 0l3 11c1 5 5 5 7 1 2-5 3-13 5-18 3-6 6-14 2-21-4-7-14-7-20-2z" fill="#fff" stroke="#9a5b3e" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 22c2-4 6-5 9-3" fill="none" stroke="#d98a62" stroke-width="3.5" stroke-linecap="round"/></svg></div>
           <dl>
             <dt>電話</dt><dd class="tel"><a href="tel:0886696464" style="text-decoration:none">088-669-6464</a></dd>
             <dt>住所</dt><dd>徳島市西須賀町下中須83-15</dd>
@@ -217,23 +225,12 @@ footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px
           <dt>住所</dt><dd>徳島県徳島市西須賀町下中須83-15</dd>
           <dt>電話</dt><dd><a href="tel:0886696464">088-669-6464</a></dd>
           <dt>診療</dt><dd>19:00まで</dd>
-          <dt>駐車場</dt><dd><span class="kari">あり（○台）</span></dd>
+          <dt>駐車場</dt><dd>あり（建物の正面）<span class="kari">○台</span></dd>
         </dl>
         <div class="mapbox">
-          <div>
-            <svg viewBox="0 0 360 170" aria-hidden="true">
-              <rect x="0" y="120" width="360" height="50" fill="#e9d6c4"/>
-              <rect x="0" y="138" width="360" height="12" fill="#cdb39b"/>
-              <g fill="#fff"><rect x="30" y="142" width="24" height="4"/><rect x="90" y="142" width="24" height="4"/><rect x="150" y="142" width="24" height="4"/><rect x="210" y="142" width="24" height="4"/><rect x="270" y="142" width="24" height="4"/></g>
-              <rect x="110" y="44" width="140" height="76" rx="6" fill="#e8893a" stroke="#8f4318" stroke-width="3"/>
-              <path d="M100 48 L180 12 L260 48Z" fill="#7a3a16"/>
-              <rect x="128" y="64" width="36" height="26" rx="4" fill="#fff6ec" stroke="#8f4318" stroke-width="2"/>
-              <rect x="196" y="64" width="36" height="26" rx="4" fill="#fff6ec" stroke="#8f4318" stroke-width="2"/>
-              <rect x="166" y="86" width="28" height="34" rx="3" fill="#6b3212"/>
-              <circle cx="180" cy="34" r="9" fill="#fff"/>
-              <g transform="translate(286 70)"><circle r="16" fill="#2fb36b"/><rect x="-2" y="14" width="4" height="36" fill="#6b4a2f"/></g>
-              <g transform="translate(66 76)"><circle r="14" fill="#2fb36b"/><rect x="-2" y="12" width="4" height="32" fill="#6b4a2f"/></g>
-            </svg>
+          <img src="img/exterior.jpg" alt="みきゅう歯科の外観と正面の駐車場" loading="lazy">
+          <div class="cap">
+            <p>テラコッタ色の建物と<span class="ib">「みきゅう歯科」の看板が目印です。</span></p>
             <a class="btn p" href="https://www.google.com/maps/search/?api=1&query=%E3%81%BF%E3%81%8D%E3%82%85%E3%81%86%E6%AD%AF%E7%A7%91+%E5%BE%B3%E5%B3%B6%E5%B8%82%E8%A5%BF%E9%A0%88%E8%B3%80%E7%94%BA%E4%B8%8B%E4%B8%AD%E9%A0%8883-15" target="_blank" rel="noopener">Googleマップで開く</a>
           </div>
         </div>
