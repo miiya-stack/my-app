@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>みきゅう歯科</title>
-<meta name="claude:search" content="徳島市西須賀町の歯科医院のホームページのデザイン案。診察券をかたどったカードに医院名、電話番号、受付の終了時刻を大きく載せ、診療案内、診療時間、初めての方への流れ、アクセス、電話予約を1ページにまとめた、白地に藍色と珊瑚色の清潔でやさしい歯医者さんのサイトです。">
+<meta name="claude:search" content="徳島市西須賀町の歯科医院のホームページのデザイン案。診察券をかたどったカードに医院名、電話番号、受付の終了時刻を大きく載せ、診療案内、診療時間、初めての方への流れ、アクセス、電話予約を1ページにまとめた、白地にオレンジと茶色の、建物の外観に合わせたあたたかい歯医者さんのサイトです。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,10 +16,10 @@
 /* VOICE  やさしく、清潔。ひらがなの医院名に合わせて、こわくない歯医者さん
    IDEA   受付で受け取る「診察券」。医院名・電話・診療時間がひと目でわかる一枚
    PICTURE 大きな診察券のカード。歯のマーク、電話番号、本日の受付終了時刻
-   COLOUR 白 #fff、藍 #1d4f7a、珊瑚 #f07f63、淡い水色 #eaf3fa、墨 #1c2733
+   COLOUR 建物の外観に合わせて：白 #fff、焦げ茶オレンジ #8f4318、オレンジ #c4581a、淡いあんず色 #fdf1e6、墨 #2a1f18
    TYPE   M PLUS Rounded 1c（見出し）+ Zen Kaku Gothic New（本文）
    LAYOUT 上に医院名と説明、その下に横長の診察券。スマホは文字→カード→ボタンの順に縦積み */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1c2733,#e9eef4);--soft:light-dark(#566372,#aab6c3);--ai:light-dark(#1d4f7a,#7fb4e2);--aibg:#1d4f7a;--coral:light-dark(#d9573a,#ff9b80);--coralbg:#f07f63;--sky:light-dark(#eaf3fa,#16222e);--line:light-dark(#dfe7ef,#263443);--card:light-dark(#fff,#141f2a);--kari:light-dark(#fff3c4,#4a3f12)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110c);--ink:light-dark(#2a1f18,#f3e9e0);--soft:light-dark(#6b5a4d,#c3b2a3);--ai:light-dark(#9a4a1a,#f2a66b);--aibg:#8f4318;--coral:light-dark(#c25412,#ffab6e);--coralbg:#c4581a;--sky:light-dark(#fdf1e6,#24190f);--line:light-dark(#f0dfcf,#3a2a1d);--card:light-dark(#fff,#1e150e);--kari:light-dark(#fff3c4,#4a3f12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -55,9 +55,9 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .btn.p{background:var(--coralbg);color:#fff}
 .btn.g{background:var(--card);color:var(--ai);border:1.5px solid var(--ai)}
 @media(max-width:860px){.hgrid{grid-template-columns:1fr}}
-.card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(29,79,122,.45);overflow:hidden;border:1px solid var(--line)}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(143,67,24,.45);overflow:hidden;border:1px solid var(--line)}
 .card .top{background:var(--aibg);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;flex-wrap:wrap}
-.card .top span{font-size:13px;letter-spacing:.1em;color:#cfe2f3}
+.card .top span{font-size:13px;letter-spacing:.1em;color:#f6d9c2}
 .card .top b{font-family:"M PLUS Rounded 1c";font-size:22px;white-space:nowrap}
 .card .body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 22px;padding:22px;align-items:center}
 .tooth{width:88px;height:88px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
@@ -121,11 +121,11 @@ td.x{color:var(--soft)}
 @media(max-width:860px){.access{grid-template-columns:1fr}}
 .cta{background:var(--aibg);color:#fff;text-align:center}
 .cta h2{font-size:clamp(28px,3.8vw,42px)}
-.cta p{margin:12px auto 26px;max-width:30em;color:#d2e3f2}
-.cta .big{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#1d4f7a;border-radius:22px;padding:18px 36px;text-decoration:none}
-.cta .big small{font-size:14px;color:#566372}
+.cta p{margin:12px auto 26px;max-width:30em;color:#f6dcc8}
+.cta .big{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#8f4318;border-radius:22px;padding:18px 36px;text-decoration:none}
+.cta .big small{font-size:14px;color:#6b5a4d}
 .cta .big b{font-family:"M PLUS Rounded 1c";font-size:clamp(30px,6vw,46px);line-height:1.2;white-space:nowrap}
-footer{background:#12263a;color:#a9bccd;text-align:center;font-size:13px;padding:28px 16px}
+footer{background:#2a1a0f;color:#cdb8a6;text-align:center;font-size:13px;padding:28px 16px}
 footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px}
 </style>
 </head>
@@ -154,7 +154,7 @@ footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px
       <div class="card" aria-label="診察券の形をした医院情報">
         <div class="top"><span>診察券</span><b>みきゅう歯科</b></div>
         <div class="body">
-          <div class="tooth"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-6-5-16-5-20 2-4 7-1 15 2 21 2 5 3 13 5 18 2 4 6 4 7-1l3-11c1-3 5-3 6 0l3 11c1 5 5 5 7 1 2-5 3-13 5-18 3-6 6-14 2-21-4-7-14-7-20-2z" fill="#fff" stroke="#1d4f7a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 22c2-4 6-5 9-3" fill="none" stroke="#f07f63" stroke-width="3.5" stroke-linecap="round"/></svg></div>
+          <div class="tooth"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-6-5-16-5-20 2-4 7-1 15 2 21 2 5 3 13 5 18 2 4 6 4 7-1l3-11c1-3 5-3 6 0l3 11c1 5 5 5 7 1 2-5 3-13 5-18 3-6 6-14 2-21-4-7-14-7-20-2z" fill="#fff" stroke="#9a4a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 22c2-4 6-5 9-3" fill="none" stroke="#e8893a" stroke-width="3.5" stroke-linecap="round"/></svg></div>
           <dl>
             <dt>電話</dt><dd class="tel"><a href="tel:0886696464" style="text-decoration:none">088-669-6464</a></dd>
             <dt>住所</dt><dd>徳島市西須賀町下中須83-15</dd>
@@ -222,14 +222,14 @@ footer b{display:block;color:#fff;font-family:"M PLUS Rounded 1c";font-size:18px
         <div class="mapbox">
           <div>
             <svg viewBox="0 0 360 170" aria-hidden="true">
-              <rect x="0" y="120" width="360" height="50" fill="#c9dcec"/>
-              <rect x="0" y="138" width="360" height="12" fill="#a9c3d9"/>
+              <rect x="0" y="120" width="360" height="50" fill="#e9d6c4"/>
+              <rect x="0" y="138" width="360" height="12" fill="#cdb39b"/>
               <g fill="#fff"><rect x="30" y="142" width="24" height="4"/><rect x="90" y="142" width="24" height="4"/><rect x="150" y="142" width="24" height="4"/><rect x="210" y="142" width="24" height="4"/><rect x="270" y="142" width="24" height="4"/></g>
-              <rect x="110" y="44" width="140" height="76" rx="6" fill="#fff" stroke="#1d4f7a" stroke-width="3"/>
-              <path d="M100 48 L180 12 L260 48Z" fill="#1d4f7a"/>
-              <rect x="128" y="64" width="36" height="26" rx="4" fill="#eaf3fa" stroke="#1d4f7a" stroke-width="2"/>
-              <rect x="196" y="64" width="36" height="26" rx="4" fill="#eaf3fa" stroke="#1d4f7a" stroke-width="2"/>
-              <rect x="166" y="86" width="28" height="34" rx="3" fill="#f07f63"/>
+              <rect x="110" y="44" width="140" height="76" rx="6" fill="#e8893a" stroke="#8f4318" stroke-width="3"/>
+              <path d="M100 48 L180 12 L260 48Z" fill="#7a3a16"/>
+              <rect x="128" y="64" width="36" height="26" rx="4" fill="#fff6ec" stroke="#8f4318" stroke-width="2"/>
+              <rect x="196" y="64" width="36" height="26" rx="4" fill="#fff6ec" stroke="#8f4318" stroke-width="2"/>
+              <rect x="166" y="86" width="28" height="34" rx="3" fill="#6b3212"/>
               <circle cx="180" cy="34" r="9" fill="#fff"/>
               <g transform="translate(286 70)"><circle r="16" fill="#2fb36b"/><rect x="-2" y="14" width="4" height="36" fill="#6b4a2f"/></g>
               <g transform="translate(66 76)"><circle r="14" fill="#2fb36b"/><rect x="-2" y="12" width="4" height="32" fill="#6b4a2f"/></g>
