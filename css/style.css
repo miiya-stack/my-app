@@ -718,3 +718,14 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .vert.fit .va { min-height: 28px; }
 .vert.fit .vtimes span { font-size: 11px; }
 .vert.fit .vev .ttl { line-height: 1.2; }
+
+/* 「今日」タブ：上に今日のバーチカル表示、下に一人ずつの予定 */
+.date-head.over-grid { border-bottom: 0; padding-bottom: 8px; margin-bottom: 0; }
+.section-title {
+  margin: 28px 0 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--rule);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
