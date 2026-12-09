@@ -1,1 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f5eefb"/><rect x="13" y="15" width="38" height="37" rx="7" fill="#fff" stroke="#cdbdf1" stroke-width="2.5"/><path d="M13 22a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v3H13z" fill="#cdbdf1"/><rect x="20" y="10" width="5" height="10" rx="2.5" fill="#9b86d1"/><rect x="39" y="10" width="5" height="10" rx="2.5" fill="#9b86d1"/><rect x="18" y="30" width="12" height="6" rx="3" fill="#f4a7b9"/><rect x="34" y="30" width="12" height="6" rx="3" fill="#9fd0ef"/><rect x="18" y="40" width="12" height="6" rx="3" fill="#a8dcb9"/><rect x="34" y="40" width="12" height="6" rx="3" fill="#f6dd8b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6ef"/>
+      <stop offset="1" stop-color="#fff3d6"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景（パステルのピンク→クリーム） -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- きらきら・ハート -->
+  <path d="M410 92c10-22 44-14 40 10-3 18-27 32-40 42-13-10-37-24-40-42-4-24 30-32 40-10z" fill="#f7a1b8"/>
+  <path d="M88 380l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="#f6cf6a"/>
+  <path d="M432 300l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#9fd0ef"/>
+  <circle cx="84" cy="138" r="9" fill="#a8dcb9"/>
+  <!-- カレンダーの体 -->
+  <rect x="110" y="132" width="292" height="282" rx="64" fill="#fffdf6" stroke="#e7c6d4" stroke-width="8"/>
+  <path d="M110 196a64 64 0 0 1 64-64h164a64 64 0 0 1 64 64v18H110z" fill="#cbb8f0"/>
+  <!-- リング -->
+  <rect x="178" y="98" width="28" height="74" rx="14" fill="#9b86d1"/>
+  <rect x="306" y="98" width="28" height="74" rx="14" fill="#9b86d1"/>
+  <!-- 顔 -->
+  <ellipse cx="208" cy="292" rx="17" ry="20" fill="#4a3f55"/>
+  <ellipse cx="304" cy="292" rx="17" ry="20" fill="#4a3f55"/>
+  <circle cx="214" cy="284" r="6" fill="#fff"/>
+  <circle cx="310" cy="284" r="6" fill="#fff"/>
+  <ellipse cx="174" cy="336" rx="22" ry="13" fill="#f7a8bd" opacity="0.85"/>
+  <ellipse cx="338" cy="336" rx="22" ry="13" fill="#f7a8bd" opacity="0.85"/>
+  <path d="M232 328q24 26 48 0" fill="none" stroke="#4a3f55" stroke-width="10" stroke-linecap="round"/>
+  <!-- 家族の色の小さな丸 -->
+  <circle cx="200" cy="382" r="9" fill="#9fd0ef"/>
+  <circle cx="232" cy="382" r="9" fill="#f4a7b9"/>
+  <circle cx="264" cy="382" r="9" fill="#a8dcb9"/>
+  <circle cx="296" cy="382" r="9" fill="#f6dd8b"/>
+</svg>
