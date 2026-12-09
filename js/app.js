@@ -488,12 +488,13 @@ function renderDay(refit = true, home = false) {
       evs
         .filter((e) => isTimed(e) && !e.memberIds.includes(m.id))
         .forEach((e) => {
-          const who = e.memberIds.map(memberById).filter(Boolean).map((x) => x.name).join("・");
+          const kids = e.memberIds.map(memberById).filter(Boolean); // 送り迎えしてもらう人
+          const who = kids.map((x) => x.name).join("・");
           const s0 = toMin(e.start);
-          if (e.dropoffBy === m.id) duties.push({ e, kind: "送り", who, at: Math.max(s0 - 30, 0) });
+          if (e.dropoffBy === m.id) duties.push({ e, kind: "送り", who, kids, at: Math.max(s0 - 30, 0) });
           if (e.pickupBy === m.id) {
             const at = e.end && e.end > e.start ? toMin(e.end) : s0 + 60;
-            duties.push({ e, kind: "迎え", who, at: Math.min(at, 23 * 60 + 30) });
+            duties.push({ e, kind: "迎え", who, kids, at: Math.min(at, 23 * 60 + 30) });
           }
         });
       const items = [
@@ -517,7 +518,9 @@ function renderDay(refit = true, home = false) {
           if (e.duty)
             return `<button type="button" class="vev duty short" data-ev="${esc(e.id)}"
               aria-label="${esc(dutyText(e.duty))}（${esc(e.title)}）" title="${esc(dutyText(e.duty))}（${esc(e.title)}）" style="${pos}">
-              <span class="ttl"><b>${esc(e.duty.who)}</b>を<wbr>${e.duty.kind === "送り" ? "送る" : "迎える"}</span></button>`;
+              <span class="ttl"><b>${e.duty.kind === "送り" ? "送る" : "迎える"}</b> <wbr>${e.duty.kids
+                .map((k) => `<span class="who" style="--wc:${k.color}">${esc(k.name)}</span>`)
+                .join(" ")}</span></button>`;
           const others = e.memberIds.filter((id) => id !== m.id).map(memberById).filter(Boolean);
           const label = `${timeLabel(e)} ${e.title}${others.length ? `（${others.map((o) => o.name).join("・")}と）` : ""}`;
           // 予定名はすべて縦書きで左に寄せる（細い枠でも読めて、家族全員を1画面に並べられる）
