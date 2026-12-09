@@ -371,6 +371,23 @@ const MIN_H = 46;
 const EV_W = 30; // 予定の枠の幅（px） // 予定の枠の最低の高さ（px）
 
 // 縦書き1列に入る文字数だけ予定名を出す（「ピアノ教室」→ 枠が小さいときは「ピアノ」）
+// 送迎の言い方：「ゆいを送る」「ゆいを迎える」
+const dutyText = (d) => `${d.who}を${d.kind === "送り" ? "送る" : "迎える"}`;
+
+// 縦書き：1文字ずつ縦に積む。のばす音「ー」やかっこは90度まわし、
+// 小さい「ァ・ッ・ャ」や「、。」は右上に寄せる（スマホの文字の種類に左右されないように）
+const ROTATE = new Set([..."ー－-−〜～~…‥（）()「」『』［］[]【】〈〉《》｛｝{}＝=→←"]);
+const SMALL = new Set([..."ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ"]);
+const PUNCT = new Set([..."、。，．,."]);
+function tategaki(text) {
+  return [...text]
+    .map((c) => {
+      const cls = ROTATE.has(c) ? "rot" : SMALL.has(c) ? "sm" : PUNCT.has(c) ? "pu" : /[A-Za-z0-9]/.test(c) ? "al" : "";
+      return `<i${cls ? ` class="${cls}"` : ""}>${esc(c)}</i>`;
+    })
+    .join("");
+}
+
 function fitTitle(title, h) {
   const chars = [...title];
   const n = Math.max(1, Math.floor((h - 3) / 14));
@@ -484,12 +501,14 @@ function renderDay(refit = true, home = false) {
         ...duties.map((d) => ({ ...d.e, start: fromMin(d.at), end: fromMin(d.at + 30), duty: d })),
       ];
       // 縦書きで3文字は入る高さ（46px）を最低の高さにする
-      const laid = layoutColumn(items, Math.ceil((MIN_H * 60) / HP), Math.ceil((24 * 60) / HP));
+      // 送迎の枠：列が狭いときは「ゆいを／送る」の2行が入る高さにする
+      const DUTY_H = colW < 90 ? 36 : 24;
+      const laid = layoutColumn(items, Math.ceil((MIN_H * 60) / HP), Math.ceil((DUTY_H * 60) / HP));
       const blocks = laid
         .map(({ e, s, en, lane, lanes, span }) => {
           const top = px(s);
           // 表の下端からはみ出さないようにする
-          const h = Math.min(Math.max(px(en) - top, e.duty ? 24 : MIN_H), Math.max(height - top, 24));
+          const h = Math.min(Math.max(px(en) - top, e.duty ? DUTY_H : MIN_H), Math.max(height - top, 24));
           const pos = `top:${top}px;height:${h}px;left:calc(${lane} / ${lanes} * 100%);width:calc(${span} / ${lanes} * 100%)`;
           const laneW = (colW * span) / lanes; // この枠の幅の目安
           // 予定の枠は細い幅（パートくらい）にそろえて左から並べる。入りきらないときだけ細くする
@@ -497,14 +516,14 @@ function renderDay(refit = true, home = false) {
           const evPos = `top:${top}px;height:${h}px;left:${(lane * w).toFixed(1)}px;width:${w.toFixed(1)}px`;
           if (e.duty)
             return `<button type="button" class="vev duty short" data-ev="${esc(e.id)}"
-              aria-label="${e.duty.kind} ${esc(e.duty.who)}" style="${pos}">
-              <span class="ttl"><b>${e.duty.kind}</b>${laneW < 90 ? "" : ` ${esc(e.duty.who)}`}</span></button>`;
+              aria-label="${esc(dutyText(e.duty))}（${esc(e.title)}）" title="${esc(dutyText(e.duty))}（${esc(e.title)}）" style="${pos}">
+              <span class="ttl"><b>${esc(e.duty.who)}</b>を<wbr>${e.duty.kind === "送り" ? "送る" : "迎える"}</span></button>`;
           const others = e.memberIds.filter((id) => id !== m.id).map(memberById).filter(Boolean);
           const label = `${timeLabel(e)} ${e.title}${others.length ? `（${others.map((o) => o.name).join("・")}と）` : ""}`;
           // 予定名はすべて縦書きで左に寄せる（細い枠でも読めて、家族全員を1画面に並べられる）
           return `<button type="button" class="vev vertical" data-ev="${esc(e.id)}"
               aria-label="${esc(label)}" title="${esc(label)}" style="${evPos}">
-              <span class="ttl">${esc(fitTitle(e.title, h))}</span></button>`;
+              <span class="ttl">${tategaki(fitTitle(e.title, h))}</span></button>`;
         })
         .join("");
       return `<div class="vcol" data-vcol="${esc(m.id)}" data-date="${ds}" data-h0="${h0}" style="--c:${m.color};height:${height}px">${blocks}${nowLine}</div>`;

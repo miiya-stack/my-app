@@ -492,9 +492,10 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   border: 1.5px dashed color-mix(in srgb, var(--c) var(--edge), var(--ink));
   border-left: 3px solid color-mix(in srgb, var(--c) var(--edge), var(--ink));
 }
-.vev.duty .ttl { font-weight: 400; font-size: 13px; }
+.vev.duty .ttl { font-weight: 400; font-size: 13px; line-height: 1.25; overflow: hidden; overflow-wrap: normal; word-break: keep-all; }
 .vev.duty b { font-weight: 700; }
 .vev.short .ttl { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.vev.duty.short .ttl { white-space: normal; text-overflow: clip; font-size: 13px; }
 /* 重なって細くなった枠：予定名を優先して折り返す */
 .vev.narrow > span { padding-left: 6px; padding-right: 2px; }
 .vev.narrow .ttl {
@@ -512,20 +513,32 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 /* とても細い枠：予定名を縦書きに */
 .vev.vertical { padding: 3px 0 0; flex-direction: row; justify-content: flex-start; align-items: stretch; }
 .vev.vertical > span { padding-left: 6px; padding-right: 2px; }
-/* 予定名は縦書き1列。入りきらない分は JS で短くしている */
+/* 予定名は縦書き1列（1文字ずつ縦に積む）。入りきらない分は JS で短くしている */
 .vev.vertical .ttl {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   flex: none;
+  width: 1em;
+  box-sizing: content-box;
   height: 100%;
-  width: auto;
-  max-width: 100%;
   overflow: hidden;
-  white-space: nowrap;
   font-size: 14px;
-  line-height: 1.2;
-  letter-spacing: 0;
+  line-height: 1;
 }
+.vev.vertical .ttl i {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
+  font-style: normal;
+}
+.vev.vertical .ttl i.rot { transform: rotate(90deg); }
+.vev.vertical .ttl i.sm { transform: translate(0.12em, -0.1em); }
+.vev.vertical .ttl i.pu { transform: translate(0.55em, -0.5em); }
+.vev.vertical .ttl i.al { font-size: 0.9em; }
 .now {
   position: absolute;
   left: 0;
