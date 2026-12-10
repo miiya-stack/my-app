@@ -1,5 +1,5 @@
 // デモモード用：この端末（ブラウザ）の中だけにデータを保存する
-const KEY = "family-schedule-demo-v4";
+const KEY = "family-schedule-demo-v5";
 
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -27,7 +27,7 @@ function sample() {
     ev(0, "ピアノ教室", "16:00", "17:00", ["m3"], { note: "楽譜を忘れずに", dropoffBy: "m2", pickupBy: "m1" }),
     ev(1, "歯医者", "15:00", "15:30", ["m2", "m3"]),
     ev(2, "出張（大阪）", "", "", ["m1"], { allDay: true }),
-    ev(3, "塾", "17:00", "19:00", ["m3"], { pickupBy: "m2" }),
+    ev(3, "塾", "17:00", "19:00", ["m3"], { pickupBy: "m2", repeat: "weekly", repeatUntil: "", skip: [] }),
     ev(5, "家族で買い物", "13:00", "16:00", ["m1", "m2", "m3"]),
   ];
   return { members, events, allowed: ["family@example.com"] };
@@ -84,6 +84,10 @@ export function createLocalStore() {
     },
     subscribeEvents(from, to, cb) {
       return sub("events", () => cb(data.events.filter((e) => e.date >= from && e.date <= to)));
+    },
+    // くり返しの予定（はじまりの日に関係なく全部）
+    subscribeRepeating(cb) {
+      return sub("events", () => cb(data.events.filter((e) => e.repeat)));
     },
     async saveMember(m) {
       const id = upsert(data.members, m);

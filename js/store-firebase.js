@@ -80,6 +80,12 @@ export async function createFirebaseStore(config) {
       return F.onSnapshot(q, (s) => cb(docs(s)), onErr);
     },
 
+    // くり返しの予定は、はじまりの日が表示範囲より前でも必要なので、別に全部読み込む
+    subscribeRepeating(cb, onErr) {
+      const q = F.query(F.collection(db, "events"), F.where("repeat", "in", ["daily", "weekdays", "weekly", "monthly"]));
+      return F.onSnapshot(q, (s) => cb(docs(s)), onErr);
+    },
+
     async saveMember({ id, ...data }) {
       const ref = id ? F.doc(db, "members", id) : F.doc(F.collection(db, "members"));
       await F.setDoc(ref, data);

@@ -68,6 +68,8 @@ const state = {
   month: todayStr().slice(0, 7), // カレンダーで表示中の月
   day: null, // バーチカル表示中の日付（null なら月表示）
   range: null,
+  rawEvents: [], // 読み込んだ予定（そのまま）
+  repeating: [], // くり返しの予定（元の1件）
   unsub: {},
   fit: loadFit(), // バーチカル表示で1日分を1画面に収めるか
   fitPx: 40, // 1画面に収めるときの1時間の高さ（画面の高さから計算）
@@ -178,16 +180,73 @@ function ensureEventRange() {
   const key = `${from}_${to}`;
   if (state.range === key) return;
   state.range = key;
+  state.rangeFrom = from;
+  state.rangeTo = to;
   state.unsub.events && state.unsub.events();
   state.unsub.events = state.store.subscribeEvents(
     from,
     to,
     (list) => {
-      state.events = list;
+      state.rawEvents = list;
+      rebuildEvents();
       render();
     },
     (e) => fail(e),
   );
+  if (!state.unsub.repeating) {
+    state.unsub.repeating = state.store.subscribeRepeating(
+      (list) => {
+        state.repeating = list;
+        rebuildEvents();
+        render();
+      },
+      (e) => fail(e),
+    );
+  }
+  rebuildEvents();
+}
+
+/* ---------- くり返しの予定 ---------- */
+const REPEATS = {
+  daily: "毎日",
+  weekdays: "平日",
+  weekly: "毎週",
+  monthly: "毎月",
+};
+// くり返しの名前（「毎週火曜」「毎月15日」など）
+function repeatLabel(e) {
+  if (!e.repeat) return "";
+  if (e.repeat === "weekly") return `毎週${WD[dow(e.date)]}曜`;
+  if (e.repeat === "monthly") return `毎月${Number(e.date.slice(8))}日`;
+  if (e.repeat === "weekdays") return "平日（月〜金）";
+  return REPEATS[e.repeat] || "";
+}
+// その日にくり返しの予定があるか
+function repeatsOn(e, d) {
+  if (d < e.date || (e.repeatUntil && d > e.repeatUntil)) return false;
+  if ((e.skip || []).includes(d)) return false;
+  if (e.repeat === "daily") return true;
+  if (e.repeat === "weekdays") return dow(d) >= 1 && dow(d) <= 5;
+  if (e.repeat === "weekly") return dow(d) === dow(e.date);
+  if (e.repeat === "monthly") return d.slice(8) === e.date.slice(8);
+  return false;
+}
+// 読み込んだ予定を、表示する範囲の「1回ずつの予定」に広げる
+function rebuildEvents() {
+  const single = (state.rawEvents || []).filter((e) => !e.repeat);
+  const occ = [];
+  const from = state.rangeFrom;
+  const to = state.rangeTo;
+  if (from && to) {
+    for (const base of state.repeating || []) {
+      let d = base.date > from ? base.date : from;
+      const last = base.repeatUntil && base.repeatUntil < to ? base.repeatUntil : to;
+      for (let n = 0; d <= last && n < 400; d = addDays(d, 1), n++) {
+        if (repeatsOn(base, d)) occ.push({ ...base, id: `${base.id}@${d}`, baseId: base.id, date: d });
+      }
+    }
+  }
+  state.events = [...single, ...occ];
 }
 
 /* ---------- ログイン前の画面 ---------- */
@@ -282,7 +341,7 @@ function line(e, { showDate = false, exceptId = null } = {}) {
     : `${esc(e.title)}${withText(e, exceptId)}${ride ? `<span class="ride">${ride}</span>` : ""}`;
   return `<li><button class="line" type="button" data-ev="${esc(e.id)}">
       <span class="when">${showDate ? `<span class="d">${fmtShort(e.date)}</span>` : ""}${time ? `<span class="t">${time}</span>` : ""}</span>
-      <span class="what">${what}</span>
+      <span class="what">${what}${e.repeat ? `<span class="rep">${esc(repeatLabel(e))}</span>` : ""}</span>
     </button></li>`;
 }
 
@@ -306,7 +365,14 @@ function peopleHTML() {
     .map((m) => {
       const mine = state.events.filter((e) => e.memberIds.includes(m.id) || dutyOf(e, m.id));
       const today = sortEvents(mine.filter((e) => e.date === t));
-      const next = sortEvents(mine.filter((e) => e.date > t && e.date <= end));
+      // くり返しの予定は、次の1回だけを出す（毎日の予定で一覧が埋まらないように）
+      const seen = new Set(mine.filter((e) => e.date === t && e.baseId).map((e) => e.baseId));
+      const next = sortEvents(mine.filter((e) => e.date > t && e.date <= end)).filter((e) => {
+        if (!e.baseId) return true;
+        if (seen.has(e.baseId)) return false;
+        seen.add(e.baseId);
+        return true;
+      });
       return `<section class="person" style="--c:${m.color}">
           <h2><span class="mark"></span>${esc(m.name)}</h2>
           ${today.length ? `<ul class="lines">${today.map((e) => line(e, { exceptId: m.id })).join("")}</ul>` : '<p class="none">今日の予定はありません</p>'}
@@ -721,6 +787,13 @@ function openEventDialog(e = null, date = todayStr(), memberId = null, preset = 
     state.tab = "settings";
     return render();
   }
+  // くり返しの予定の1回分を押したときは、元の予定（くり返し全体）を直す
+  const occDate = e && e.baseId ? e.date : null;
+  if (occDate) {
+    const base = (state.repeating || []).find((x) => x.id === e.baseId);
+    if (!base) return toast("この予定が見つかりませんでした");
+    e = base;
+  }
   const ev = e || {
     title: "",
     date,
@@ -758,7 +831,22 @@ function openEventDialog(e = null, date = todayStr(), memberId = null, preset = 
       <p class="voice-text"></p>
     </div>
     <label class="field">何をする？<input name="title" maxlength="100" value="${esc(ev.title)}" placeholder="例：歯医者、塾、飲み会"></label>
-    <label class="field">日付<input type="date" name="date" value="${esc(ev.date)}"></label>
+    ${occDate ? '<p class="repeat-note">くり返しの予定です。ここで直すと、<b>すべての回</b>が変わります。</p>' : ""}
+    <label class="field">${ev.repeat ? "はじまりの日" : "日付"}<input type="date" name="date" value="${esc(ev.date)}"></label>
+    <div class="repeat-row">
+      <label class="field">くり返し<span class="sel"><select name="repeat">
+        ${[
+          ["", "しない"],
+          ["daily", "毎日"],
+          ["weekdays", "平日（月〜金）"],
+          ["weekly", "毎週（同じ曜日）"],
+          ["monthly", "毎月（同じ日）"],
+        ]
+          .map(([v, l]) => `<option value="${v}" ${(ev.repeat || "") === v ? "selected" : ""}>${l}</option>`)
+          .join("")}
+      </select></span></label>
+      <label class="field until"${ev.repeat ? "" : " hidden"}>いつまで<input type="date" name="repeatUntil" value="${esc(ev.repeatUntil || "")}"></label>
+    </div>
     <label class="check"><input type="checkbox" name="allDay" ${ev.allDay ? "checked" : ""}> 一日中</label>
     <div class="times"${ev.allDay ? " hidden" : ""}>
       <label class="field">はじまり<input type="time" name="start" value="${esc(ev.start)}"></label>
@@ -772,7 +860,8 @@ function openEventDialog(e = null, date = todayStr(), memberId = null, preset = 
     <label class="field">メモ<textarea name="note" maxlength="1000" rows="2">${esc(ev.note)}</textarea></label>
     <p class="form-error" hidden></p>
     <div class="dlg-actions">
-      ${e ? '<button type="button" class="btn danger" data-del>削除</button>' : ""}
+      ${e ? `<button type="button" class="btn danger" data-del>${occDate ? "すべて削除" : "削除"}</button>` : ""}
+      ${occDate ? `<button type="button" class="btn" data-skip>${fmtShort(occDate)}だけ休み</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn" data-close>やめる</button>
       <button class="btn primary">保存</button>
@@ -787,6 +876,9 @@ function openEventDialog(e = null, date = todayStr(), memberId = null, preset = 
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date.value)) return formError(f, "日付を選んでください");
       if (!memberIds.length) return formError(f, "だれの予定か選んでください");
       if (start && end && end < start) return formError(f, "おわりの時刻が、はじまりより前になっています");
+      const repeat = f.repeat.value;
+      const repeatUntil = repeat ? f.repeatUntil.value : "";
+      if (repeatUntil && repeatUntil < f.date.value) return formError(f, "「いつまで」が、はじまりの日より前になっています");
       const data = {
         title,
         date: f.date.value,
@@ -798,18 +890,34 @@ function openEventDialog(e = null, date = todayStr(), memberId = null, preset = 
         pickupBy: f.pickupBy.value,
         note: f.note.value.trim(),
       };
+      // くり返しのときだけ項目を足す（くり返さない予定は今までと同じ形で保存）
+      if (repeat) Object.assign(data, { repeat, repeatUntil, skip: (e && e.skip) || [] });
       await state.store.saveEvent(e ? { id: e.id, ...data } : data);
       toast(e ? "予定を直しました" : "予定を書きました");
     },
   );
 
   form.allDay.addEventListener("change", () => ($(".times", form).hidden = form.allDay.checked));
+  form.repeat.addEventListener("change", () => ($(".until", form).hidden = !form.repeat.value));
+  const skipBtn = $("[data-skip]", form);
+  if (skipBtn)
+    skipBtn.addEventListener("click", async () => {
+      if (!confirm(`「${e.title}」を ${fmtShort(occDate)} だけ休みにしますか？（ほかの日はそのままです）`)) return;
+      try {
+        const { id, ...rest } = e;
+        await state.store.saveEvent({ id, ...rest, skip: [...new Set([...(e.skip || []), occDate])].sort() });
+        dlg.close();
+        toast(`${fmtShort(occDate)}を休みにしました`);
+      } catch (err) {
+        fail(err);
+      }
+    });
   setupVoice(form);
   if (preset.voice) $("[data-mic]", form).click();
   const del = $("[data-del]", form);
   if (del)
     del.addEventListener("click", async () => {
-      if (!confirm(`「${e.title}」を削除しますか？`)) return;
+      if (!confirm(occDate ? `くり返しの予定「${e.title}」を、すべての回まとめて削除しますか？` : `「${e.title}」を削除しますか？`)) return;
       try {
         await state.store.deleteEvent(e.id);
         dlg.close();
@@ -850,7 +958,7 @@ function setupVoice(form) {
       const text = await session.done;
       if (!text) return show("聞き取れませんでした。もう一度マイクを押してください");
       const r = parseSpeech(text, state.members);
-      applyVoice(form, r);
+      applyVoice(form, r, text);
       const filled = [
         r.title && "内容",
         r.date && "日付",
@@ -881,8 +989,14 @@ function setupVoice(form) {
   dlg.addEventListener("close", () => session && session.stop(), { once: true });
 }
 
-function applyVoice(form, r) {
-  if (r.title) form.title.value = r.title;
+function applyVoice(form, r, text = "") {
+  // 「毎週」「毎日」「平日」「毎月」と言ったら、くり返しにする
+  const rep = /毎週/.test(text) ? "weekly" : /平日/.test(text) ? "weekdays" : /毎日/.test(text) ? "daily" : /毎月/.test(text) ? "monthly" : "";
+  if (rep) {
+    form.repeat.value = rep;
+    $(".until", form).hidden = false;
+  }
+  if (r.title) form.title.value = r.title.replace(/^(毎週|毎日|平日|毎月)(の|は|に)?/, "") || r.title;
   if (r.date) form.date.value = r.date;
   if (r.allDay !== undefined) {
     form.allDay.checked = r.allDay;
