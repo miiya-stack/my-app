@@ -180,7 +180,7 @@ h1,h2,h3{margin:0;font-weight:800;text-wrap:balance;line-height:1.3}
 /* rhythm */
 .rhythm-list{display:grid;gap:10px}
 .rcard{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--surface);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:10px 12px;text-align:left}
-.rcard svg.notation{width:100%;height:auto;max-height:90px}
+.rcard svg.notation{width:100%;height:auto;max-height:200px}
 .stars{display:flex;gap:2px}
 .stars svg{width:22px;height:22px}
 .notation-wrap{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:6px}
@@ -349,6 +349,7 @@ th{font-size:.78rem;color:var(--muted)}
 .exrow.over-t{box-shadow:0 -5px 0 var(--primary)}
 .exrow.over-b{box-shadow:0 5px 0 var(--primary)}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
+.lenseg{justify-content:center}.lenseg button{flex:1;max-width:150px;padding:10px 8px;font-size:1rem}
 .seg button{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-weight:800;font-size:.9rem}
 .seg button.on{border-color:var(--primary);background:var(--primary);color:#fff}
 /* model performance player */
@@ -542,6 +543,9 @@ const RHYTHM_LIB=[
   ["eqh",["ee","q","h"]],["eqh",["h","ee","q"]],["eqh",["q","ee","h"]],["eqh",["ee","ee","h"]],["eqh",["h","q","ee"]],
   ["rest",["q","q","q","qr"]],["rest",["q","qr","q","qr"]],["rest",["qr","q","qr","q"]],["rest",["h","q","qr"]],["rest",["q","q","hr"]]
 ].map(([c,tokens],i)=>{const n=i%5+1;return{id:c+n,c,n,name:`${RHYTHM_CORNERS.find(x=>x.id===c).name} ${n}`,tokens}});
+/* 2- and 4-bar problems: the corner's own 1-bar patterns joined (indexes into the 5 patterns) */
+const RL_PAT={2:[[0,2],[3,1],[4,2],[2,3],[0,1]],4:[[0,2,0,1],[3,2,4,1],[0,4,3,2],[2,0,3,1],[4,3,0,2]]};
+function libFor(c){const one=RHYTHM_LIB.filter(r=>r.c===c);return [...one.map(r=>({id:r.id,tokens:r.tokens,ts:4})),...[2,4].flatMap(L=>RL_PAT[L].map((ix,i)=>({id:c+"-"+L+"-"+(i+1),tokens:ix.flatMap(k=>one[k].tokens),ts:4})))]}
 function sampleSong(){return {id:"s-sample",title:"きらきらぼし(サンプル)",image:null,sample:true,w:1000,h:430,
   pins:[{id:uid(),x:120,y:150,text:"さいしょのドは やさしく はじめよう",color:"#FF6457"},{id:uid(),x:455,y:120,text:"ラ→ラ→ソは ゆびを かえずに",color:"#2F9BF0"},{id:uid(),x:860,y:330,text:"さいごのドは のばして 2つかぞえる",color:"#3FBF73"}],
   strokes:[{color:"#FF6457",w:6,pts:[[520,96],[560,80],[620,78],[680,90]]}],
@@ -550,7 +554,7 @@ function defaultState(){return{
   pin:null,studentName:"",nameAt:0,chat:[],chatSeen:0,chatSeenT:{},
   assignment:{id:uid(),startedAt:dayKey(),message:"こんしゅうは トおんきごうの ド〜ソ と、4ぶおんぷ・2ぶおんぷの リズムを がんばろう!",
     notes:["treble:C4","treble:D4","treble:E4","treble:F4","treble:G4"],notesCount:10,answerMode:"selected",staffView:"single",order:["notes","rhythm","finger","songs"],
-    rhythms:[],rhythmCorners:{qh:true,eq:true,eqh:true,rest:true,orig:true},bpm:80,metronome:true,
+    rhythms:[],rhythmCorners:{qh:true,eq:true,eqh:true,rest:true,orig:true},rhythmLens:{1:true,2:true,4:true},bpm:80,metronome:true,
     songs:[sampleSong()],
     finger:{on:true,stage:1,quizHand:"B",quizCount:10,bpm:60,countIn:false,
       ex:[{id:"f1",hand:"R",seq:"12345|54321"},{id:"f2",hand:"L",seq:"12345|54321"},{id:"f3",hand:"B",seq:"12345|54321"}]},
@@ -565,10 +569,18 @@ S=load();
 const P=()=>S.p;
 function dayRec(k=dayKey()){const d=P().days;return d[k]||(d[k]={notesC:0,notesT:0,notesS:0,rhythm:0,songMin:0,finger:0})}
 function weekly(){const w=P().weekly,id=S.assignment.id;return w[id]||(w[id]={notes:0,rhythm:0,songMin:0,finger:0,claimed:false})}
-function allRhythms(){return [...RHYTHM_LIB,...S.customRhythms]}
-function cornerRhythms(c){return c==="orig"?S.customRhythms.map((r,i)=>({...r,c:"orig",n:i+1})):RHYTHM_LIB.filter(r=>r.c===c)}
+/* rhythm problems are 1, 2 or 4 bars long. Built-in corners use the library unless the teacher edited that corner
+   (assignment.rhythmSets[corner] = the corner's full list); the originals corner is S.customRhythms */
+const RLENS=[1,2,4];
+function rTs(r){const b=beatsOf(r.tokens);return r.ts||(b<=4?b:4)}
+function rLen(r){return Math.max(1,Math.ceil(beatsOf(r.tokens)/rTs(r)))}
+function cornerBase(c){return c==="orig"?S.customRhythms:((S.assignment.rhythmSets||{})[c]||libFor(c))}
+function cornerRhythms(c,len){const cnt={};return cornerBase(c).map(r=>{const L=rLen(r);cnt[L]=(cnt[L]||0)+1;return {...r,c,ts:rTs(r),len:L,n:cnt[L]}}).filter(r=>!len||r.len===len)}
+function allRhythms(){return RHYTHM_CORNERS.flatMap(x=>cornerRhythms(x.id))}
+function lensOn(){const o=S.assignment.rhythmLens||{};return RLENS.filter(L=>o[L]!==false)}
+function curLen(){const ls=lensOn().filter(L=>cornersOn(L).length);return ls.includes(S.prefs.rlen)?S.prefs.rlen:(ls[0]||1)}
 function cornerOf(r){return r.c||"orig"}
-function cornersOn(){const o=S.assignment.rhythmCorners||{};return RHYTHM_CORNERS.filter(x=>o[x.id]!==false&&cornerRhythms(x.id).length)}
+function cornersOn(len){const o=S.assignment.rhythmCorners||{},ls=len?[len]:lensOn();return RHYTHM_CORNERS.filter(x=>o[x.id]!==false&&ls.some(L=>cornerRhythms(x.id,L).length))}
 function rhythmById(id){return allRhythms().find(r=>r.id===id)}
 
 /* streak + mood */
@@ -694,18 +706,26 @@ const TOK={q:{b:1,on:[[0,1]]},h:{b:2,on:[[0,2]]},hd:{b:3,on:[[0,3]]},w:{b:4,on:[
 const TOKNAME={q:"4分音符",h:"2分音符",hd:"付点2分",w:"全音符",ee:"8分×2",qde:"付点4分+8分",qr:"4分休符",hr:"2分休符"};
 const beatsOf=tokens=>tokens.reduce((a,t)=>a+TOK[t].b,0);
 function onsetsOf(tokens){let b=0;const r=[];tokens.forEach(t=>{TOK[t].on.forEach(([o,d])=>r.push({beat:b+o,dur:d}));b+=TOK[t].b});return r}
-function rhythmSVG(tokens,o={}){const unit=o.unit||64,mini=o.mini,left=mini?6:56,beats=beatsOf(tokens)||1,H=96,y=62,off=mini?unit*.35:22,W=left+beats*unit+(mini?6:off+24);
-  const colors=o.colors||[];let k=0;
+/* layout of a rhythm: bars of ts beats, `per` bars on each line (2 by default, so 4 bars = 2 lines) */
+function rLayout(tokens,o={}){const unit=o.unit||64,mini=o.mini,left=mini?6:56,beats=beatsOf(tokens)||1,ts=o.ts||(beats<=4?beats:4),bars=Math.max(1,Math.ceil(beats/ts)),
+  per=mini?bars:Math.max(1,Math.min(bars,o.per||2)),lines=Math.ceil(bars/per),G=mini?0:32,off=mini?unit*.35:22,LH=96,
+  W=mini?left+beats*unit+6:left+off+per*ts*unit+(per-1)*G+24;
+  const pos=b=>{if(mini)return{x:left+off+b*unit,y:62,line:0};const bar=Math.min(bars-1,Math.max(0,Math.floor(b/ts+1e-9))),line=Math.floor(bar/per),bi=bar%per;return{x:left+off+bi*(ts*unit+G)+(b-bar*ts)*unit,y:62+line*LH,line}};
+  return{unit,mini,left,beats,ts,bars,per,lines,G,off,LH,W,H:lines*LH,pos}}
+function rhythmSVG(tokens,o={}){const L=rLayout(tokens,o),{unit,mini,left,ts,bars,per,lines,G,off,LH,W,H}=L;
+  const colors=o.colors||[];let k=0,y=62;
   let g=`<svg class="notation" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="リズム"><rect width="${W}" height="${H}" fill="#fff"/>`;
-  if(!mini){g+=`<line x1="44" x2="${W-10}" y1="${y}" y2="${y}" stroke="#21304A" stroke-width="2"/>`;
-    g+=`<text x="22" y="${y-6}" text-anchor="middle" font-size="22" font-weight="800" fill="#21304A" font-family="sans-serif">${beats}</text><text x="22" y="${y+18}" text-anchor="middle" font-size="22" font-weight="800" fill="#21304A" font-family="sans-serif">4</text>`;
-    g+=`<line x1="44" x2="44" y1="${y-18}" y2="${y+18}" stroke="#21304A" stroke-width="2"/><line x1="${W-16}" x2="${W-16}" y1="${y-18}" y2="${y+18}" stroke="#21304A" stroke-width="2"/><line x1="${W-10}" x2="${W-10}" y1="${y-18}" y2="${y+18}" stroke="#21304A" stroke-width="5"/>`}
+  if(!mini)for(let ln=0;ln<lines;ln++){const yy=62+ln*LH,nb=Math.min(per,bars-ln*per),fin=ln===lines-1,end=k2=>left+off+k2*(ts*unit+G)-G;const ex=end(nb)+(fin?14:8);
+    g+=`<line x1="44" x2="${ex}" y1="${yy}" y2="${yy}" stroke="#21304A" stroke-width="2"/><line x1="44" x2="44" y1="${yy-18}" y2="${yy+18}" stroke="#21304A" stroke-width="2"/>`;
+    if(ln===0)g+=`<text x="22" y="${yy-6}" text-anchor="middle" font-size="22" font-weight="800" fill="#21304A" font-family="sans-serif">${ts}</text><text x="22" y="${yy+18}" text-anchor="middle" font-size="22" font-weight="800" fill="#21304A" font-family="sans-serif">4</text>`;
+    for(let bi=1;bi<nb;bi++){const bx=end(bi)+10;g+=`<line x1="${bx}" x2="${bx}" y1="${yy-18}" y2="${yy+18}" stroke="#21304A" stroke-width="2"/>`}
+    const bx=end(nb)+8;g+=`<line x1="${bx}" x2="${bx}" y1="${yy-18}" y2="${yy+18}" stroke="#21304A" stroke-width="2"/>`;if(fin)g+=`<line x1="${bx+6}" x2="${bx+6}" y1="${yy-18}" y2="${yy+18}" stroke="#21304A" stroke-width="5"/>`}
   let b=0;const SH=40;
   const head=(x,fill,wide)=>`<ellipse cx="${x}" cy="${y}" rx="${wide?10:8.5}" ry="6.4" transform="rotate(${wide?-10:-20} ${x} ${y})" fill="${fill?"currentColor":"#fff"}" stroke="currentColor" stroke-width="${fill?0:2.6}"/>`;
   const stem=x=>`<line x1="${x+7.6}" x2="${x+7.6}" y1="${y-2}" y2="${y-SH}" stroke="currentColor" stroke-width="2.2"/>`;
   const dot=x=>`<circle cx="${x+16}" cy="${y-4}" r="3" fill="currentColor"/>`;
   const N=inner=>{const c=colors[k]||"#21304A";return `<g class="nt" data-k="${k++}" style="color:${c}">${inner}</g>`};
-  tokens.forEach(t=>{const x=left+off+b*unit;
+  tokens.forEach(t=>{const P0=L.pos(b),x=P0.x;y=P0.y;
     if(t==="q")g+=N(head(x,1)+stem(x));
     else if(t==="h")g+=N(head(x,0)+stem(x));
     else if(t==="hd")g+=N(head(x,0)+stem(x)+dot(x));
@@ -715,7 +735,7 @@ function rhythmSVG(tokens,o={}){const unit=o.unit||64,mini=o.mini,left=mini?6:56
     else if(t==="qr"){g+=`<path d="M${x-3} ${y-22} l8 9 l-7 8 l8 9 c-7 -3 -11 2 -5 8 c-10 -4 -8 -12 0 -9 l-9 -9 l7 -8z" fill="#21304A"/>`}
     else if(t==="hr"){g+=`<rect x="${x-9}" y="${y-8}" width="18" height="8" fill="#21304A"/>`}
     b+=TOK[t].b});
-  if(o.playhead)g+=`<rect class="ph" x="${left+off-3}" y="10" width="6" height="${H-20}" rx="3" fill="#2F9BF0" opacity=".55" style="display:none"/>`;
+  if(o.playhead)g+=`<rect class="ph" x="${left+off-3}" y="10" width="6" height="76" rx="3" fill="#2F9BF0" opacity=".55" style="display:none"/>`;
   return g+"</svg>"}
 
 /* sample score: twinkle twinkle (traditional), inline so page fonts apply */
@@ -1118,46 +1138,48 @@ function renderFingerPlay(hand){const F=S.assignment.finger;if(!HAND_TILES.some(
 /* ================= RHYTHM ================= */
 function rhythmStars(id){return P().rhythmToday[dayKey()+"|"+id]||0}
 function starsHTML(n){return `<span class="stars">${[1,2,3].map(i=>i<=n?IC.star:IC.starOff).join("")}</span>`}
-function renderRhythmList(){const a=S.assignment,cs=cornersOn();
+function renderRhythmList(){const a=S.assignment,len=curLen(),cs=cornersOn(len),ls=lensOn().filter(L=>cornersOn(L).length);
   app.innerHTML=`<section class="screen narrow">${backBar("リズムうち")}<div class="row" style="justify-content:space-between"><p class="muted" style="margin:0">コーナーを えらぼう。テンポ ${a.bpm}</p><div class="row" style="gap:6px"><span class="label">がっきの おと</span><div class="seg" role="group" aria-label="がっきの おと">${DRUMS.map(([k,l])=>`<button data-drum="${k}" class="${drumKind()===k?"on":""}">${l}</button>`).join("")}</div></div></div>
-  <div class="rhythm-list">${cs.map((c,i)=>{const list=cornerRhythms(c.id),done=list.filter(r=>rhythmStars(r.id)>=2).length;
+  ${ls.length>1?`<div class="seg lenseg" role="group" aria-label="しょうせつの かず">${ls.map(L=>`<button data-len="${L}" class="${L===len?"on":""}">${L}しょうせつ</button>`).join("")}</div>`:""}
+  <div class="rhythm-list">${cs.map((c,i)=>{const list=cornerRhythms(c.id,len),done=list.filter(r=>rhythmStars(r.id)>=2).length;
     return `<button class="rcard corner" data-c="${c.id}"><span style="display:flex;gap:12px;align-items:center;min-width:0"><span class="cn">${i+1}</span><span style="min-width:0"><b>${c.name}</b><div class="muted" style="font-size:.85rem">きょう ${done}/${list.length} クリア</div></span></span>${c.icon?`<span class="cicon">${rhythmSVG(c.icon,{mini:1,unit:40}).replace("<svg ",`<svg style="height:40px;width:${((12+beatsOf(c.icon)*40)*40/96).toFixed(1)}px" `)}</span>`:`<span class="cicon orig">先</span>`}</button>`}).join("")||`<div class="card">せんせいが まだ リズムを えらんでいません。</div>`}</div></section>`;
-  bindBack();$$(".rcard").forEach(b=>b.onclick=()=>{const l=cornerRhythms(b.dataset.c);if(l.length)go("rhythmPlay",l[0].id)});
+  bindBack();$$(".rcard").forEach(b=>b.onclick=()=>{const l=cornerRhythms(b.dataset.c,len);if(l.length)go("rhythmPlay",l[0].id)});
+  $$("[data-len]").forEach(b=>b.onclick=()=>{S.prefs.rlen=+b.dataset.len;save();renderRhythmList()});
   $$("[data-drum]").forEach(b=>b.onclick=()=>{S.prefs.drum=b.dataset.drum;save();$$("[data-drum]").forEach(x=>x.classList.toggle("on",x===b));const A=ac();if(A){const t=A.currentTime+.05;drum(t,.2);drum(t+.45,.2);drum(t+.9,1.1)}})}
-function renderRhythmCorner(cid){const c=RHYTHM_CORNERS.find(x=>x.id===cid);if(!c)return go("rhythm");const list=cornerRhythms(cid);
+function renderRhythmCorner(cid){const c=RHYTHM_CORNERS.find(x=>x.id===cid);if(!c)return go("rhythm");const list=cornerRhythms(cid,curLen());
   app.innerHTML=`<section class="screen narrow">${backBar(c.name)}<p class="muted" style="margin:0">${list.length}もん あるよ。うえから じゅんばんに ちょうせんしよう。</p>
-  <div class="rhythm-list">${list.map(r=>`<button class="rcard" data-id="${r.id}"><span style="min-width:0"><span class="label">もんだい ${r.n}</span>${rhythmSVG(r.tokens,{unit:52})}</span>${starsHTML(rhythmStars(r.id))}</button>`).join("")}</div></section>`;
+  <div class="rhythm-list">${list.map(r=>`<button class="rcard" data-id="${r.id}"><span style="min-width:0"><span class="label">もんだい ${r.n}</span>${rhythmSVG(r.tokens,{unit:52,ts:r.ts})}</span>${starsHTML(rhythmStars(r.id))}</button>`).join("")}</div></section>`;
   $("#back").onclick=()=>go("rhythm");$$(".rcard").forEach(b=>b.onclick=()=>go("rhythmPlay",b.dataset.id))}
-function renderRhythmPlay(id){const r0=rhythmById(id),a=S.assignment;if(!r0)return go("rhythm");const cid=cornerOf(r0),clist=cornerRhythms(cid),r=clist.find(x=>x.id===id)||r0,nextR=clist[clist.findIndex(x=>x.id===id)+1];
-  const beats=beatsOf(r.tokens),ons=onsetsOf(r.tokens);let busy=false,demoing=false,runOut=null,taps=[],measureStart=0,raf=0,timers=[],sounded=new Set();
-  app.innerHTML=`<section class="screen narrow">${backBar((cid==="orig"?"オリジナル":"もんだい")+" "+r.n+" / "+clist.length)}
-   <div class="notation-wrap" id="nw">${rhythmSVG(r.tokens,{playhead:1})}</div>
-   <div class="countin" id="ci" aria-live="polite">${beats}拍子</div>
+function renderRhythmPlay(id){const r0=rhythmById(id),a=S.assignment;if(!r0)return go("rhythm");const cid=cornerOf(r0),clist=cornerRhythms(cid,r0.len),r=clist.find(x=>x.id===id)||r0,nextR=clist[clist.findIndex(x=>x.id===id)+1];
+  const beats=beatsOf(r.tokens),ts=r.ts||4,bars=r.len||1,PER=innerWidth<520?1:2,LAY=rLayout(r.tokens,{ts,per:PER}),ons=onsetsOf(r.tokens);let busy=false,demoing=false,runOut=null,taps=[],measureStart=0,raf=0,timers=[],sounded=new Set();
+  app.innerHTML=`<section class="screen narrow">${backBar((bars>1?bars+"しょうせつ ":"")+(cid==="orig"?"オリジナル":"もんだい")+" "+r.n+" / "+clist.length)}
+   <div class="notation-wrap" id="nw">${rhythmSVG(r.tokens,{playhead:1,ts,per:PER})}</div>
+   <div class="countin" id="ci" aria-live="polite">${ts}拍子</div>
    <button class="tap-pad" id="pad" disabled>タップ!</button>
    <div class="row"><button class="btn ghost grow" id="demo">おてほんを きく</button><button class="btn green grow" id="go">スタート</button></div>
    <div id="res"></div>
-   <p class="muted" style="font-size:.85rem;margin:0">「スタート」を おすと 2小節ぶん「${[...Array(beats)].map((_,i)=>i+1).join("・")}」と カチカチ なってから はじまるよ。キーボードの スペースキーでも うてるよ。</p></section>`;
+   <p class="muted" style="font-size:.85rem;margin:0">「スタート」を おすと 2小節ぶん「${[...Array(ts)].map((_,i)=>i+1).join("・")}」と カチカチ なってから はじまるよ。キーボードの スペースキーでも うてるよ。</p></section>`;
   $("#back").onclick=()=>go("rhythm");
   const pad=$("#pad"),ci=$("#ci");
   const bd=60/a.bpm;
   const setHL=(k,on)=>{const n=$(`#nw .nt[data-k="${k}"]`);if(n)n.classList.toggle("on",on)};
-  function animate(start,endBeat,follow){const svg=$("#nw svg");let ph=$(".ph",svg);if(!ph){$("#nw").innerHTML=rhythmSVG(r.tokens,{playhead:1});ph=$("#nw .ph")}const unit=64,left=56,off=22;ph.style.display="";
-    const step=()=>{const b=(ac().currentTime-start)/bd;if(b>endBeat+.2){ph.style.display="none";if(follow)ons.forEach((o,k)=>setHL(k,false));return}ph.setAttribute("x",left+off-3+Math.max(0,b)*unit);
+  function animate(start,endBeat,follow){const svg=$("#nw svg");let ph=$(".ph",svg);if(!ph){$("#nw").innerHTML=rhythmSVG(r.tokens,{playhead:1,ts,per:PER});ph=$("#nw .ph")}ph.style.display="";
+    const step=()=>{const b=(ac().currentTime-start)/bd;if(b>endBeat+.2){ph.style.display="none";if(follow)ons.forEach((o,k)=>setHL(k,false));return}{const q=LAY.pos(clamp(b,0,beats));ph.setAttribute("x",q.x-3);ph.setAttribute("y",q.y-52)}
       if(follow)ons.forEach((o,k)=>setHL(k,b>=o.beat&&b<o.beat+o.dur*.95));raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
   function schedule(withNotes){const A=ac();if(!A){toast("このブラウザでは おとが でません");return null}
     // count-in: 2 measures, counting up (1,2,3,4 / 1,2,3,4), accent on each downbeat
     runOut=A.createGain();runOut.connect(master());
-    const t0=A.currentTime+.35,CI=beats*2;for(let k=0;k<CI;k++){click(t0+k*bd,k%beats===0,runOut);timers.push(setTimeout(()=>{ci.textContent=String(k%beats+1)},(t0+k*bd-A.currentTime)*1000))}
-    const ms=t0+CI*bd;if(a.metronome)for(let k=0;k<beats;k++)click(ms+k*bd,k===0,runOut);
+    const t0=A.currentTime+.35,CI=ts*2;for(let k=0;k<CI;k++){click(t0+k*bd,k%ts===0,runOut);timers.push(setTimeout(()=>{ci.textContent=String(k%ts+1)},(t0+k*bd-A.currentTime)*1000))}
+    const ms=t0+CI*bd;if(a.metronome)for(let k=0;k<beats;k++)click(ms+k*bd,k%ts===0,runOut);
     if(withNotes)ons.forEach(o=>drum(ms+o.beat*bd,o.dur*bd*.92,runOut));
     timers.push(setTimeout(()=>{ci.textContent=withNotes?"きいてね":"たたいて!"},(ms-A.currentTime)*1000));
     animate(ms,beats,withNotes);return ms}
   function stopRun(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);if(runOut){try{runOut.disconnect()}catch(e){}runOut=null}
     const ph=$("#nw .ph");if(ph)ph.style.display="none";ons.forEach((o,k)=>setHL(k,false));busy=false;demoing=false;pad.disabled=true;setBtns(false)}
-  $("#demo").onclick=()=>{if(demoing){stopRun();ci.textContent="こんどは きみの ばん!";return}if(busy)return;busy=true;demoing=true;$("#res").innerHTML="";$("#nw").innerHTML=rhythmSVG(r.tokens,{playhead:1});setBtns(false);
+  $("#demo").onclick=()=>{if(demoing){stopRun();ci.textContent="こんどは きみの ばん!";return}if(busy)return;busy=true;demoing=true;$("#res").innerHTML="";$("#nw").innerHTML=rhythmSVG(r.tokens,{playhead:1,ts,per:PER});setBtns(false);
     const ms=schedule(true);if(ms==null){stopRun();return}
     timers.push(setTimeout(()=>{stopRun();ci.textContent="こんどは きみの ばん!"},(ms+beats*bd-ac().currentTime)*1000+300))};
-  $("#go").onclick=()=>{if(demoing)stopRun();if(busy)return;busy=true;taps=[];sounded=new Set();$("#res").innerHTML="";$("#nw").innerHTML=rhythmSVG(r.tokens,{playhead:1});setBtns(true);
+  $("#go").onclick=()=>{if(demoing)stopRun();if(busy)return;busy=true;taps=[];sounded=new Set();$("#res").innerHTML="";$("#nw").innerHTML=rhythmSVG(r.tokens,{playhead:1,ts,per:PER});setBtns(true);
     measureStart=schedule(false);if(measureStart==null){busy=false;setBtns(false);return}pad.disabled=false;
     timers.push(setTimeout(judge,(measureStart+beats*bd-ac().currentTime)*1000+bd*400))};
   // during the demo only the demo button changes (to "とめる"); during the child's turn both are locked
@@ -1176,7 +1198,7 @@ function renderRhythmPlay(id){const r0=rhythmById(id),a=S.assignment;if(!r0)retu
       if(best>=0&&bdiff<=Math.min(.25,bd*.45)){used.add(best);return bdiff<=.09?"p":bdiff<=.18?"g":"g"}return "m"});
     const extra=taps.length-used.size,n=exp.length||1,p=res.filter(x=>x==="p").length,g=res.filter(x=>x==="g").length;
     const score=clamp((p+.7*g)/n-.15*extra,0,1),stars=score>=.9?3:score>=.7?2:score>=.45?1:0;
-    const cols=res.map(x=>x==="p"?"#2A9958":x==="g"?"#E3A10B":"#D8413A");$("#nw").innerHTML=rhythmSVG(r.tokens,{colors:cols,playhead:1});
+    const cols=res.map(x=>x==="p"?"#2A9958":x==="g"?"#E3A10B":"#D8413A");$("#nw").innerHTML=rhythmSVG(r.tokens,{colors:cols,playhead:1,ts,per:PER});
     const span=beats*bd;const tl=`<div class="timeline">${exp.map(t=>`<i style="left:${(t-measureStart)/span*94+3}%"></i>`).join("")}${taps.map(t=>`<b style="left:${clamp((t-measureStart)/span*94+3,0,100)}%"></b>`).join("")}</div><div class="legend"><span><i style="background:var(--muted)"></i>おてほん</span><span><i style="background:var(--primary)"></i>きみの タップ</span><span><i style="background:#2A9958"></i>ぴったり</span><span><i style="background:#E3A10B"></i>おしい</span><span><i style="background:#D8413A"></i>ミス</span></div>`;
     const key2=dayKey()+"|"+r.id,prev=P().rhythmToday[key2]||0;let coins=0,sb=0;
     if(stars>=2){if(prev<2){coins+=3;dayRec().rhythm++;weekly().rhythm++;sb=markPractice()}if(stars===3&&prev<3)coins+=2;}
@@ -1317,27 +1339,46 @@ function tNotes(el){const a=S.assignment;
   const STEPS={1:{v:"single",n:["C4","D4","E4","F4","G4"].map(n=>"treble:"+n)},2:{v:"single",n:["C3","D3","E3","F3","G3"].map(n=>"bass:"+n)},
     3:{v:"grand",n:[...["C3","D3","E3","F3","G3","A3","B3"].map(n=>"bass:"+n),...["C4","D4","E4","F4","G4","A4","B4","C5"].map(n=>"treble:"+n)]}};
   $$("[data-step]",el).forEach(b=>b.onclick=()=>{const st=STEPS[b.dataset.step];a.staffView=st.v;a.notes=st.n.slice();saved();tNotes(el)})}
-function tRhythm(el){const a=S.assignment;let build=[],ts=4;
-  function draw(){
+function tRhythm(el){const a=S.assignment;let ed=null; // ed = the open editor {cid,len,id|null,build,ts}
   const RC=a.rhythmCorners||(a.rhythmCorners={qh:true,eq:true,eqh:true,rest:true,orig:true});
-  el.innerHTML=RHYTHM_CORNERS.map((c,i)=>{const on=RC[c.id]!==false,list=cornerRhythms(c.id);return `<div class="card" style="display:flex;flex-direction:column;gap:10px;${on?"":"opacity:.75"}">
-   <div class="row" style="justify-content:space-between"><b>${i+1}. ${c.name}(${list.length}もん)</b><div class="seg"><button data-rc="${c.id}" data-v="1" class="${on?"on":""}">出す</button><button data-rc="${c.id}" data-v="0" class="${on?"":"on"}">出さない</button></div></div>
-   ${list.length?`<div class="rhythm-list">${list.map(r=>`<div class="rcard" style="padding:6px 10px"><span style="min-width:0"><span class="label">${c.id==="orig"?"オリジナル":"もんだい"} ${r.n}</span>${rhythmSVG(r.tokens,{unit:44})}</span>${c.id==="orig"?`<button class="del" style="padding:6px 10px" data-rdel="${r.id}">けす</button>`:""}</div>`).join("")}</div>`:`<div class="muted" style="font-size:.9rem">まだ ありません。下の「オリジナルの リズムを つくる」で 作ると ここに 入ります。</div>`}</div>`}).join("")+`
+  const RL=a.rhythmLens||(a.rhythmLens={1:true,2:true,4:true});
+  // first change in a built-in corner copies its problems into the assignment, then they are edited there
+  const setOf=cid=>{if(cid==="orig")return S.customRhythms;a.rhythmSets=a.rhythmSets||{};if(!a.rhythmSets[cid])a.rhythmSets[cid]=libFor(cid).map(r=>({...r,tokens:r.tokens.slice()}));return a.rhythmSets[cid]};
+  const custom=cid=>cid!=="orig"&&a.rhythmSets&&a.rhythmSets[cid];
+  function editorHTML(){const total=ed.len*ed.ts,used=beatsOf(ed.build),rem=used>=total?0:ed.ts-used%ed.ts;
+    return `<div class="card" id="red" style="display:flex;flex-direction:column;gap:10px;border-color:var(--primary)"><b>${ed.id?"リズムを なおす":"リズムを 追加"}(${ed.len}小節)</b>
+    <div class="row"><label for="ts" class="label">拍子</label><select id="ts" style="width:auto"><option value="4" ${ed.ts===4?"selected":""}>4/4</option><option value="3" ${ed.ts===3?"selected":""}>3/4</option></select><span class="muted" style="font-size:.85rem">${used>=total?"できあがり! 保存してください":`${Math.floor(used/ed.ts)+1}小節目・のこり ${rem}拍`}</span></div>
+    <div class="builder-tokens">${Object.keys(TOK).map(t=>`<button data-tok="${t}" ${TOK[t].b>rem?"disabled style='opacity:.4'":""}>${rhythmSVG([t],{mini:1,unit:40})}${TOKNAME[t]}</button>`).join("")}</div>
+    <div class="notation-wrap">${ed.build.length?rhythmSVG(ed.build,{unit:50,ts:ed.ts}):`<div class="muted" style="padding:16px;text-align:center">上の ボタンで 音符を ならべてください</div>`}</div>
+    <div class="row"><button class="btn ghost small grow" id="bback">1つ けす</button><button class="btn ghost small grow" id="bclr">ぜんぶ けす</button></div>
+    <div class="row"><button class="btn ghost small grow" id="bcan">やめる</button><button class="btn small grow" id="bsave" ${used===total?"":"disabled"}>保存</button></div></div>`}
+  function draw(focus){
+  el.innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>出す 小節の 長さ</b><div class="muted" style="font-size:.85rem">生徒の リズム画面で「1しょうせつ・2しょうせつ・4しょうせつ」を えらべます。出さない 長さは 生徒に 表示されません。</div>
+    <div class="seg">${RLENS.map(L=>`<button data-len="${L}" class="${RL[L]!==false?"on":""}">${L}小節</button>`).join("")}</div></div>`+
+  RHYTHM_CORNERS.map((c,i)=>{const on=RC[c.id]!==false,word=c.id==="orig"?"オリジナル":"もんだい";return `<div class="card" style="display:flex;flex-direction:column;gap:12px;${on?"":"opacity:.75"}">
+   <div class="row" style="justify-content:space-between"><b>${i+1}. ${c.name}</b><div class="seg"><button data-rc="${c.id}" data-v="1" class="${on?"on":""}">出す</button><button data-rc="${c.id}" data-v="0" class="${on?"":"on"}">出さない</button></div></div>
+   ${RLENS.map(L=>{const list=cornerRhythms(c.id,L);return `<div style="display:flex;flex-direction:column;gap:6px">
+     <div class="row" style="justify-content:space-between"><span class="label">${L}小節(${list.length}もん)${RL[L]===false?"・出していません":""}</span><button class="btn ghost small" data-add="${c.id}" data-l="${L}">+ 追加</button></div>
+     ${list.length?`<div class="rhythm-list">${list.map(r=>`<div class="rcard" style="padding:6px 10px"><span style="min-width:0"><span class="label">${word} ${r.n}</span>${rhythmSVG(r.tokens,{unit:44,ts:r.ts})}</span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost small" data-red="${r.id}" data-c="${c.id}">なおす</button><button class="del" style="padding:6px 10px" data-rdel="${r.id}" data-c="${c.id}">けす</button></span></div>`).join("")}</div>`:""}
+     ${ed&&ed.cid===c.id&&ed.len===L?editorHTML():""}</div>`}).join("")}
+   ${custom(c.id)?`<div style="text-align:right"><button class="linkbtn" data-reset="${c.id}">はじめの もんだいに もどす</button></div>`:""}</div>`}).join("")+`
    <div class="card row"><div class="field grow"><label for="bpm">テンポ(BPM): <b id="bpmv">${a.bpm}</b></label><input id="bpm" type="range" min="50" max="130" step="5" value="${a.bpm}"></div>
-    <div class="field grow"><label for="met">メトロノーム</label><select id="met"><option value="1" ${a.metronome?"selected":""}>ならす</option><option value="0" ${a.metronome?"":"selected"}>ならさない(上級)</option></select></div></div>
-   <div class="card" style="display:flex;flex-direction:column;gap:10px"><b>オリジナルのリズムを つくる</b>
-    <div class="row"><label for="ts" class="label">拍子</label><select id="ts" style="width:auto"><option value="4" ${ts===4?"selected":""}>4/4</option><option value="3" ${ts===3?"selected":""}>3/4</option></select><span class="muted" style="font-size:.85rem">のこり ${ts-beatsOf(build)}拍</span></div>
-    <div class="builder-tokens">${Object.keys(TOK).map(t=>`<button data-tok="${t}" ${TOK[t].b>ts-beatsOf(build)?"disabled style='opacity:.4'":""}>${rhythmSVG([t],{mini:1,unit:40})}${TOKNAME[t]}</button>`).join("")}</div>
-    <div class="notation-wrap">${build.length?rhythmSVG(build,{unit:50}):`<div class="muted" style="padding:16px;text-align:center">上の ボタンで 音符を ならべてください</div>`}</div>
-    <div class="row"><button class="btn ghost small grow" id="bclr">やりなおす</button><button class="btn small grow" id="bsave" ${beatsOf(build)===ts?"":"disabled"}>オリジナルに 追加</button></div></div>`;
+    <div class="field grow"><label for="met">メトロノーム</label><select id="met"><option value="1" ${a.metronome?"selected":""}>ならす</option><option value="0" ${a.metronome?"":"selected"}>ならさない(上級)</option></select></div></div>`;
+  $$("[data-len]",el).forEach(b=>b.onclick=()=>{const L=+b.dataset.len,turnOff=RL[L]!==false;if(turnOff&&RLENS.filter(x=>RL[x]!==false).length<=1)return toast("1つは 出してください");RL[L]=!turnOff;saved();draw()});
   $$("[data-rc]",el).forEach(b=>b.onclick=()=>{RC[b.dataset.rc]=b.dataset.v==="1";saved();draw()});
-  $$("[data-rdel]",el).forEach(b=>b.onclick=()=>{S.customRhythms=S.customRhythms.filter(r=>r.id!==b.dataset.rdel);saved();draw()});
+  $$("[data-add]",el).forEach(b=>b.onclick=()=>{ed={cid:b.dataset.add,len:+b.dataset.l,id:null,build:[],ts:4};draw(true)});
+  $$("[data-red]",el).forEach(b=>b.onclick=()=>{const r=cornerBase(b.dataset.c).find(x=>x.id===b.dataset.red);if(!r)return;ed={cid:b.dataset.c,len:rLen(r),id:r.id,build:r.tokens.slice(),ts:rTs(r)};draw(true)});
+  $$("[data-rdel]",el).forEach(b=>b.onclick=()=>{if(!confirm("この リズムを けしますか?"))return;const list=setOf(b.dataset.c),k=list.findIndex(x=>x.id===b.dataset.rdel);if(k>=0)list.splice(k,1);if(ed&&ed.id===b.dataset.rdel)ed=null;saved();draw()});
+  $$("[data-reset]",el).forEach(b=>b.onclick=()=>{if(!confirm("この コーナーを はじめの もんだいに もどしますか? なおした リズムは きえます"))return;delete a.rhythmSets[b.dataset.reset];ed=null;saved();draw()});
   $("#bpm",el).oninput=e=>{a.bpm=+e.target.value;$("#bpmv").textContent=a.bpm};$("#bpm",el).onchange=saved;
   $("#met",el).onchange=e=>{a.metronome=e.target.value==="1";saved()};
-  $("#ts",el).onchange=e=>{ts=+e.target.value;build=[];draw()};
-  $$("[data-tok]",el).forEach(b=>b.onclick=()=>{if(TOK[b.dataset.tok].b<=ts-beatsOf(build)){build.push(b.dataset.tok);draw()}});
-  $("#bclr",el).onclick=()=>{build=[];draw()};
-  $("#bsave",el).onclick=()=>{const r={id:"c"+uid(),name:`オリジナル ${S.customRhythms.length+1}`,tokens:build.slice(),custom:true,c:"orig"};S.customRhythms.push(r);build=[];saved();toast("オリジナルに 追加しました");draw()}}
+  if(ed){const re=$("#red",el);
+    $("#ts",el).onchange=e=>{ed.ts=+e.target.value;ed.build=[];draw()};
+    $$("[data-tok]",el).forEach(b=>b.onclick=()=>{const total=ed.len*ed.ts,used=beatsOf(ed.build),rem=used>=total?0:ed.ts-used%ed.ts;if(TOK[b.dataset.tok].b<=rem){ed.build.push(b.dataset.tok);draw()}});
+    $("#bback",el).onclick=()=>{ed.build.pop();draw()};$("#bclr",el).onclick=()=>{ed.build=[];draw()};$("#bcan",el).onclick=()=>{ed=null;draw()};
+    $("#bsave",el).onclick=()=>{const list=setOf(ed.cid),o=ed.cid==="orig",nr={id:(o?"c":ed.cid+"-")+uid(),tokens:ed.build.slice(),ts:ed.ts,...(o?{custom:true,c:"orig"}:{})};
+      const k=ed.id?list.findIndex(x=>x.id===ed.id):-1;if(k>=0)list[k]=nr;else list.push(nr);ed=null;saved();draw()};
+    if(focus&&re)re.scrollIntoView({block:"center",behavior:"smooth"})}}
   draw()}
 let tPlayer=null;
 function tFinger(el){const a=S.assignment,F=a.finger;let hand="R",build=[],editId=null;
