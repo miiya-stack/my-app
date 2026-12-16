@@ -122,6 +122,59 @@ def motif_svg(m):
         rings = ''.join(f'<circle cx="900" cy="300" r="{r}" fill="none" stroke="currentColor" stroke-width="{1.5 if i%3 else 3}" opacity="{0.5 if i%3 else 0.9}"/>' for i, r in enumerate(range(40, 600, 28)))
         rays = ''.join(f'<line x1="900" y1="300" x2="{900+260*__import__("math").cos(a/57.3):.0f}" y2="{300+260*__import__("math").sin(a/57.3):.0f}" stroke="currentColor" stroke-width="1" opacity=".35"/>' for a in range(0, 360, 10))
         return f'<svg class="pattern" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{rings}{rays}</svg>'
+    if m == "bubbles":
+        pts = [(70,80,46,"accent",.8),(150,210,22,"primary",.5),(40,250,14,"accent",.9),(250,60,10,"primary",.4),
+               (1130,90,58,"accent",.85),(1040,200,26,"primary",.55),(1160,240,16,"primary",.35),(960,60,12,"accent",.8),(330,250,8,"accent",.9),(880,250,9,"primary",.4)]
+        cs = ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="var(--{c})" opacity="{o}"/>' for x, y, r, c, o in pts)
+        return f"""<svg viewBox="0 0 1200 300" class="art art-wide" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{cs}
+<path d="M0 285 Q300 260 600 285 T1200 285 V300 H0z" fill="var(--primary)" opacity=".12"/></svg>"""
+    if m == "rounds":
+        return """<svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<circle cx="200" cy="205" r="160" fill="var(--soft)"/>
+<circle cx="160" cy="180" r="92" fill="var(--accent)" opacity=".85"/>
+<circle cx="250" cy="235" r="70" fill="var(--primary)" opacity=".9"/>
+<circle cx="285" cy="120" r="28" fill="var(--primary)" opacity=".35"/>
+<circle cx="110" cy="300" r="16" fill="var(--accent)"/><circle cx="330" cy="310" r="9" fill="var(--dark)" opacity=".5"/>
+<path d="M120 170a50 50 0 0 1 60-45" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".6"/></svg>"""
+    if m == "dots":
+        dots = ''.join(f'<circle cx="{60+i*70}" cy="{60+j*70}" r="{6 if (i+j)%3 else 11}" fill="currentColor" opacity="{0.9 if (i*j)%4==0 else 0.45}"/>' for i in range(18) for j in range(9))
+        return f'<svg class="pattern" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{dots}</svg>'
+    if m == "sky":
+        bird = lambda x, y, s: f'<path transform="translate({x} {y}) scale({s})" d="M0 0q14-12 28 0q14-12 28 0" fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>'
+        return f"""<svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<circle cx="200" cy="200" r="165" fill="var(--soft)"/>
+<circle cx="285" cy="130" r="44" fill="var(--accent)" opacity=".9"/>
+<path d="M70 250a40 40 0 0 1 70-30a50 50 0 0 1 95 10a35 35 0 0 1 20 66H85a35 35 0 0 1-15-46z" fill="#fff" stroke="var(--primary)" stroke-opacity=".15" stroke-width="2"/>
+<path d="M40 330 Q200 290 360 330" stroke="var(--primary)" stroke-width="3" fill="none" opacity=".3"/>
+{bird(120,120,1)}{bird(185,85,.7)}{bird(90,170,.55)}</svg>"""
+    if m == "owl":
+        return """<svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<circle cx="200" cy="205" r="160" fill="var(--soft)"/>
+<path d="M80 320 Q200 300 330 320" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" fill="none"/>
+<g transform="translate(200 210)">
+<path d="M-80 -70 L-62 -118 L-30 -88 Q0 -100 30 -88 L62 -118 L80 -70 Q100 0 70 70 Q0 125 -70 70 Q-100 0 -80 -70z" fill="var(--primary)"/>
+<path d="M-50 10 Q0 -10 50 10 Q45 75 0 90 Q-45 75 -50 10z" fill="#fff" opacity=".2"/>
+<circle cx="-34" cy="-38" r="30" fill="#fff"/><circle cx="34" cy="-38" r="30" fill="#fff"/>
+<circle cx="-30" cy="-36" r="13" fill="var(--dark)"/><circle cx="30" cy="-36" r="13" fill="var(--dark)"/>
+<circle cx="-26" cy="-41" r="4" fill="#fff"/><circle cx="34" cy="-41" r="4" fill="#fff"/>
+<path d="M-10 -12 L10 -12 L0 6z" fill="var(--accent)"/>
+<path d="M-30 98 v14 M-18 98 v14 M18 98 v14 M30 98 v14" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/></g>
+<circle cx="80" cy="100" r="8" fill="var(--accent)" opacity=".5"/><circle cx="330" cy="90" r="12" fill="var(--primary)" opacity=".3"/></svg>"""
+    if m == "hills":
+        heart = lambda x, y, s, c: f'<path transform="translate({x} {y}) scale({s})" d="M0 12C-14 0-22-8-22-17a11 11 0 0 1 22-4a11 11 0 0 1 22 4c0 9-8 17-22 29z" fill="{c}"/>'
+        return f"""<svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<circle cx="200" cy="200" r="165" fill="var(--soft)"/>
+<path d="M90 140a28 28 0 0 1 50-14a36 36 0 0 1 66 12a24 24 0 0 1 2 46H100a24 24 0 0 1-10-44z" fill="#fff"/>
+{heart(290,110,1.6,"var(--primary)")}{heart(320,165,.9,"var(--accent)")}{heart(255,170,.6,"var(--primary)")}
+<path d="M35 300 Q120 220 220 290 T370 285 V330 Q200 380 35 320z" fill="#8cc06b"/>
+<path d="M40 320 Q160 260 260 315 T365 310 V335 Q200 385 45 335z" fill="#5fa04a"/></svg>"""
+    if m == "heart":
+        return """<svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<circle cx="200" cy="200" r="165" fill="var(--soft)"/>
+<path transform="translate(185 205) rotate(-12)" d="M0 95C-70 45-110 5-110-40a55 55 0 0 1 110-20a55 55 0 0 1 110 20c0 45-40 85-110 135z" fill="var(--primary)" opacity=".92"/>
+<path transform="translate(240 215) rotate(14) scale(.62)" d="M0 95C-70 45-110 5-110-40a55 55 0 0 1 110-20a55 55 0 0 1 110 20c0 45-40 85-110 135z" fill="var(--accent)" opacity=".92"/>
+<path d="M115 160a40 40 0 0 1 40-35" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
+<circle cx="330" cy="95" r="12" fill="var(--accent)" opacity=".6"/><circle cx="70" cy="300" r="8" fill="var(--primary)" opacity=".4"/></svg>"""
     return ""
 
 
