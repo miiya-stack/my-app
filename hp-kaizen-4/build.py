@@ -7,6 +7,7 @@ import os
 import urllib.parse
 from html import escape as h
 
+from photos import PHOTOS, PLACEHOLDERS
 from clinics import CLINICS, SAFETY
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -214,6 +215,28 @@ def reserve_block(c):
     return out + f'<ol class="flow">{steps}</ol>'
 
 
+def photo(url, alt, cls="ph", pos=None, zoom=None, eager=False):
+    st = []
+    if pos: st.append(f"object-position:{pos}")
+    if zoom: st.append(f"transform:scale({zoom})")
+    style = f' style="{";".join(st)}"' if st else ''
+    return (f'<img src="{h(url)}" alt="{h(alt)}" class="{cls}" referrerpolicy="no-referrer" decoding="async"'
+            f'{"" if eager else " loading=\"lazy\""}{style} onerror="this.parentNode.classList.add(\'noimg\');this.remove()">')
+
+
+def gallery_block(c):
+    P = PHOTOS.get(c["slug"], {})
+    items = list(P.get("gallery", []))
+    figs = ''.join(f'<figure class="gal reveal">{photo(u, cap)}<figcaption>{h(cap)}</figcaption></figure>' for u, cap in items)
+    need = max(0, 3 - len(items))
+    used = [cap for _, cap in items] + (["外観"] if P.get("hero") and "外観" in P["hero"][1] else [])
+    phs = [x for x in PLACEHOLDERS if not any(x in u for u in used)][:need]
+    figs += ''.join(f'<figure class="gal ph-box reveal"><div><span>{h(x)}の写真</span><small>ご提供いただき掲載</small></div><figcaption>{h(x)}</figcaption></figure>' for x in phs)
+    note = ("写真：現行の公式サイトに掲載されている写真を参照表示しています（提案用。実際の掲載には医院の許可が必要です）。" if items or P.get("hero")
+            else "現行サイトに院内の写真がないため、撮影・ご提供いただいた写真を入れる枠を用意しています。")
+    return f'<div class="gallery">{figs}</div><p class="small photo-note">{note}</p>'
+
+
 def doctors_block(c):
     out = ''
     for d in c["doctors"]:
@@ -221,8 +244,11 @@ def doctors_block(c):
         quals = ''.join(f'<li>{h(q)}</li>' for q in d["quals"])
         msg_cls = ' tbd' if d["msg"].startswith("［") else ''
         en = f'<span class="en">{h(d["en"])}</span>' if d.get("en") else ''
+        url = PHOTOS.get(c["slug"], {}).get("doctors", {}).get(d["name"])
+        doc_ph = (f'<div class="doc-photo has">{photo(url, d["role"] + " " + d["name"])}<span>{h(d["name"][0])}</span><small>写真</small></div>' if url
+                  else f'<div class="doc-photo" aria-hidden="true"><span>{h(d["name"][0])}</span><small>写真をご提供いただき掲載</small></div>')
         out += f'''<article class="doctor reveal">
-<div class="doc-photo" aria-hidden="true"><span>{h(d["name"][0])}</span><small>写真</small></div>
+{doc_ph}
 <div class="doc-body"><p class="doc-role">{h(d["role"])}</p><h3 class="doc-name">{h(d["name"])}{en}</h3>
 <p class="doc-msg{msg_cls}">{h(d["msg"])}</p>
 {"<div class='doc-cols'>" if career or quals else ""}
@@ -435,6 +461,38 @@ table{border-collapse:collapse;width:100%;min-width:520px}
 .quals li{padding:.3rem 0 .3rem 1.2rem;position:relative;border-bottom:1px dashed #e3e3e3}
 .quals li::before{content:"";position:absolute;left:0;top:.85em;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
 @media (max-width:760px){.doctor{grid-template-columns:1fr}.doc-photo{max-width:200px}.doc-cols{grid-template-columns:1fr}}
+
+/* photos */
+.hero-photo{position:relative;margin:0;justify-self:center;width:100%;max-width:520px}
+.hp-frame{overflow:hidden;border-radius:calc(var(--r)*2);box-shadow:0 24px 60px -24px color-mix(in srgb,var(--dark) 55%,transparent);background:var(--soft)}
+.hp-frame img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.hp-frame.noimg{aspect-ratio:4/3}
+.hero-photo::before{content:"";position:absolute;inset:14px -14px -14px 14px;border-radius:calc(var(--r)*2);background:var(--accent);opacity:.35;z-index:-1}
+.hero-photo{isolation:isolate;overflow:visible}
+.hero-photo figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);color:var(--ink);font-size:.72rem;padding:.2rem .6rem;border-radius:99px}
+.hero-photo .art{position:absolute;width:120px!important;max-width:none!important;right:-28px;top:-40px;animation:float 7s ease-in-out infinite}
+.hero-photo img,.gal img,.doc-photo img{overflow:hidden}
+.hero-photo:has(img){}.hero-photo.noimg{aspect-ratio:4/3;background:var(--soft);border-radius:calc(var(--r)*2)}
+.hero-bg{position:absolute;inset:0}.hero-bg img{width:100%;height:100%;object-fit:cover}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--dark) 0%,color-mix(in srgb,var(--dark) 92%,transparent) 38%,color-mix(in srgb,var(--dark) 45%,transparent) 75%,color-mix(in srgb,var(--dark) 25%,transparent))}
+.hero-band:has(.hero-bg) .pattern{opacity:.1}
+@media (max-width:860px){.hero-bg::after{background:color-mix(in srgb,var(--dark) 82%,transparent)}}
+.sub-h{font-family:var(--head);font-size:1.3rem;margin:3.5rem 0 1.2rem;display:flex;align-items:center;gap:.8rem}
+.sub-h::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--primary) 25%,transparent)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.gal{margin:0;background:#fff;border-radius:calc(var(--r)*1.4);overflow:hidden;box-shadow:0 6px 20px -12px rgba(0,0,0,.25)}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s}
+.gal:hover img{transform:scale(1.04)}
+.gal figcaption{padding:.6rem .9rem;font-size:.88rem;font-weight:500;border-top:3px solid var(--accent)}
+.ph-box div,.gal.noimg::before{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:var(--primary);
+ background:repeating-linear-gradient(135deg,var(--soft) 0 14px,color-mix(in srgb,var(--accent) 14%,var(--soft)) 14px 28px)}
+.ph-box span{font-family:var(--head);font-size:1.05rem}.ph-box small{font-size:.75rem;opacity:.7}
+.gal.noimg::before{content:"写真を読み込めませんでした"}
+.photo-note{margin-top:.8rem;opacity:.7}
+.doc-photo.has{position:relative;overflow:hidden;padding:0}.doc-photo.has:not(.noimg) span,.doc-photo.has:not(.noimg) small{display:none}
+.doc-photo.has img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+@media (max-width:860px){.has-photo .hero-photo{order:-1;max-width:100%}.hero-photo .art{width:80px!important;right:-6px;top:-24px}.hero-photo::before{inset:10px -8px -10px 10px}}
+@media (max-width:560px){.gallery{grid-template-columns:1fr 1fr;gap:.6rem}.gal figcaption{font-size:.78rem;padding:.45rem .6rem}}
 /* equipment */
 .equip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
 .equip div{background:#fff;border-radius:calc(var(--r)*1.4);padding:1.3rem;border-top:3px solid var(--primary)}
@@ -560,7 +618,17 @@ def render(c):
         hero_btns += f'<a class="btn btn-o" href="#access">{MAP_ICON}アクセス</a>'
     sub = f'<p class="eyebrow">{h(c.get("sub") or c["concept"])}</p>'
     inner = f'{sub}<h1>{catch}</h1><p class="lead">{h(c["lead"])}</p><ul class="badges">{badges}</ul><div class="hero-cta">{hero_btns}</div>'
-    if hero_kind == "split":
+    P = PHOTOS.get(c["slug"], {})
+    hp = P.get("hero")
+    if hp and hero_kind in ("split", "center"):
+        badge = art if 'art-wide' not in art else ''
+        fig = (f'<figure class="hero-photo"><div class="hp-frame">{photo(hp[0], hp[1], pos=P.get("pos"), zoom=P.get("zoom"), eager=True)}</div>'
+               f'<figcaption>{h(hp[1])}</figcaption>{badge}</figure>')
+        hero = f'<section class="hero hero-split has-photo"><div class="wrap"><div>{inner}{status}</div>{fig}</div></section>'
+    elif hp:
+        bg = f'<div class="hero-bg">{photo(hp[0], "", pos=P.get("pos"), eager=True)}</div>'
+        hero = f'<section class="hero hero-band">{bg}{art}<div class="wrap"><div>{inner}</div>{status}</div></section>'
+    elif hero_kind == "split":
         hero = f'<section class="hero hero-split"><div class="wrap"><div>{inner}{status}</div>{art}</div></section>'
     elif hero_kind == "center":
         hero = f'<section class="hero hero-center">{art}<div class="wrap"><div>{inner}</div>{status}</div></section>'
@@ -646,7 +714,8 @@ def render(c):
 
 <section class="sec" id="feature"><div class="wrap">
 <div class="sec-h"><span class="en">Features</span><h2>当院の特徴</h2></div>
-{stats}<div class="features">{feats}</div></div></section>
+{stats}<div class="features">{feats}</div>
+<h3 class="sub-h reveal">院内のご紹介</h3>{gallery_block(c)}</div></section>
 
 <section class="sec alt" id="hours"><div class="wrap">
 <div class="sec-h"><span class="en">Hours</span><h2>診療時間</h2></div>

@@ -183,6 +183,38 @@ table{border-collapse:collapse;width:100%;min-width:520px}
 .quals li{padding:.3rem 0 .3rem 1.2rem;position:relative;border-bottom:1px dashed #e3e3e3}
 .quals li::before{content:"";position:absolute;left:0;top:.85em;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
 @media (max-width:760px){.doctor{grid-template-columns:1fr}.doc-photo{max-width:200px}.doc-cols{grid-template-columns:1fr}}
+
+/* photos */
+.hero-photo{position:relative;margin:0;justify-self:center;width:100%;max-width:520px}
+.hp-frame{overflow:hidden;border-radius:calc(var(--r)*2);box-shadow:0 24px 60px -24px color-mix(in srgb,var(--dark) 55%,transparent);background:var(--soft)}
+.hp-frame img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.hp-frame.noimg{aspect-ratio:4/3}
+.hero-photo::before{content:"";position:absolute;inset:14px -14px -14px 14px;border-radius:calc(var(--r)*2);background:var(--accent);opacity:.35;z-index:-1}
+.hero-photo{isolation:isolate;overflow:visible}
+.hero-photo figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);color:var(--ink);font-size:.72rem;padding:.2rem .6rem;border-radius:99px}
+.hero-photo .art{position:absolute;width:120px!important;max-width:none!important;right:-28px;top:-40px;animation:float 7s ease-in-out infinite}
+.hero-photo img,.gal img,.doc-photo img{overflow:hidden}
+.hero-photo:has(img){}.hero-photo.noimg{aspect-ratio:4/3;background:var(--soft);border-radius:calc(var(--r)*2)}
+.hero-bg{position:absolute;inset:0}.hero-bg img{width:100%;height:100%;object-fit:cover}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--dark) 0%,color-mix(in srgb,var(--dark) 92%,transparent) 38%,color-mix(in srgb,var(--dark) 45%,transparent) 75%,color-mix(in srgb,var(--dark) 25%,transparent))}
+.hero-band:has(.hero-bg) .pattern{opacity:.1}
+@media (max-width:860px){.hero-bg::after{background:color-mix(in srgb,var(--dark) 82%,transparent)}}
+.sub-h{font-family:var(--head);font-size:1.3rem;margin:3.5rem 0 1.2rem;display:flex;align-items:center;gap:.8rem}
+.sub-h::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--primary) 25%,transparent)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.gal{margin:0;background:#fff;border-radius:calc(var(--r)*1.4);overflow:hidden;box-shadow:0 6px 20px -12px rgba(0,0,0,.25)}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s}
+.gal:hover img{transform:scale(1.04)}
+.gal figcaption{padding:.6rem .9rem;font-size:.88rem;font-weight:500;border-top:3px solid var(--accent)}
+.ph-box div,.gal.noimg::before{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:var(--primary);
+ background:repeating-linear-gradient(135deg,var(--soft) 0 14px,color-mix(in srgb,var(--accent) 14%,var(--soft)) 14px 28px)}
+.ph-box span{font-family:var(--head);font-size:1.05rem}.ph-box small{font-size:.75rem;opacity:.7}
+.gal.noimg::before{content:"写真を読み込めませんでした"}
+.photo-note{margin-top:.8rem;opacity:.7}
+.doc-photo.has{position:relative;overflow:hidden;padding:0}.doc-photo.has:not(.noimg) span,.doc-photo.has:not(.noimg) small{display:none}
+.doc-photo.has img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+@media (max-width:860px){.has-photo .hero-photo{order:-1;max-width:100%}.hero-photo .art{width:80px!important;right:-6px;top:-24px}.hero-photo::before{inset:10px -8px -10px 10px}}
+@media (max-width:560px){.gallery{grid-template-columns:1fr 1fr;gap:.6rem}.gal figcaption{font-size:.78rem;padding:.45rem .6rem}}
 /* equipment */
 .equip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
 .equip div{background:#fff;border-radius:calc(var(--r)*1.4);padding:1.3rem;border-top:3px solid var(--primary)}
@@ -238,13 +270,13 @@ footer .copy{grid-column:1/-1;opacity:.6;font-size:.8rem;border-top:1px solid rg
 </div></header>
 <main id="main">
 <div id="top"></div>
-<section class="hero hero-split"><div class="wrap"><div><p class="eyebrow">赤ちゃんからご年配の方まで</p><h1><span>北島町に、</span><span>新しいかかりつけ耳鼻科。</span></h1><p class="lead">2025年11月、中村耳鼻咽喉科を継承して開院。徳島北環状線すぐ。耳・鼻・のど、くびの病気、めまい・難聴・顔面神経麻痺まで、お子さまからご年配の方までわかりやすく診療します。</p><ul class="badges"><li>徳島北環状線 すぐ</li><li>WEB当日順番受付</li><li>LINEで順番通知</li><li>AIインフル検査「nodoca」</li></ul><div class="hero-cta"><a class="btn btn-p" href="https://ssc12.doctorqube.com/iwasaki-jibika/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>WEB予約・順番受付</a><a class="btn btn-o" href="tel:0886973213"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話 088-697-3213</a></div><div class="status reveal" id="status" aria-live="polite"><div class="st-h"><span class="st-date">本日</span><span>診療状況</span></div>
-<p class="st-main"><span class="dot"></span><span>診療時間をご確認ください</span></p><p class="st-sub"></p><div class="st-week"></div></div></div><svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<section class="hero hero-split has-photo"><div class="wrap"><div><p class="eyebrow">赤ちゃんからご年配の方まで</p><h1><span>北島町に、</span><span>新しいかかりつけ耳鼻科。</span></h1><p class="lead">2025年11月、中村耳鼻咽喉科を継承して開院。徳島北環状線すぐ。耳・鼻・のど、くびの病気、めまい・難聴・顔面神経麻痺まで、お子さまからご年配の方までわかりやすく診療します。</p><ul class="badges"><li>徳島北環状線 すぐ</li><li>WEB当日順番受付</li><li>LINEで順番通知</li><li>AIインフル検査「nodoca」</li></ul><div class="hero-cta"><a class="btn btn-p" href="https://ssc12.doctorqube.com/iwasaki-jibika/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>WEB予約・順番受付</a><a class="btn btn-o" href="tel:0886973213"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話 088-697-3213</a></div><div class="status reveal" id="status" aria-live="polite"><div class="st-h"><span class="st-date">本日</span><span>診療状況</span></div>
+<p class="st-main"><span class="dot"></span><span>診療時間をご確認ください</span></p><p class="st-sub"></p><div class="st-week"></div></div></div><figure class="hero-photo"><div class="hp-frame"><img src="https://iwasaki-jibika.com/wp-content/themes/iwasaki-jibika/assets/img/top/top_kv_img01_pc.webp?1763436803" alt="いわさき耳鼻咽喉科 外観" class="ph" referrerpolicy="no-referrer" decoding="async" onerror="this.parentNode.classList.add('noimg');this.remove()"></div><figcaption>いわさき耳鼻咽喉科 外観</figcaption><svg viewBox="0 0 400 400" class="art" aria-hidden="true">
 <circle cx="200" cy="200" r="165" fill="var(--soft)"/>
 <path transform="translate(185 205) rotate(-12)" d="M0 95C-70 45-110 5-110-40a55 55 0 0 1 110-20a55 55 0 0 1 110 20c0 45-40 85-110 135z" fill="var(--primary)" opacity=".92"/>
 <path transform="translate(240 215) rotate(14) scale(.62)" d="M0 95C-70 45-110 5-110-40a55 55 0 0 1 110-20a55 55 0 0 1 110 20c0 45-40 85-110 135z" fill="var(--accent)" opacity=".92"/>
 <path d="M115 160a40 40 0 0 1 40-35" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
-<circle cx="330" cy="95" r="12" fill="var(--accent)" opacity=".6"/><circle cx="70" cy="300" r="8" fill="var(--primary)" opacity=".4"/></svg></div></section>
+<circle cx="330" cy="95" r="12" fill="var(--accent)" opacity=".6"/><circle cx="70" cy="300" r="8" fill="var(--primary)" opacity=".4"/></svg></figure></div></section>
 
 <section class="sec" id="news"><div class="wrap news-wrap">
 <div class="sec-h"><span class="en">News</span><h2>お知らせ</h2></div>
@@ -275,7 +307,8 @@ footer .copy{grid-column:1/-1;opacity:.6;font-size:.8rem;border-top:1px solid rg
 
 <section class="sec" id="feature"><div class="wrap">
 <div class="sec-h"><span class="en">Features</span><h2>当院の特徴</h2></div>
-<div class="features"><article class="feature reveal"><h3>WEB順番受付＋LINE通知</h3><p>当日の順番をWEBで取得。LINE登録で順番が近づくとお知らせが届くので、院内で待つ時間を減らせます。</p></article><article class="feature reveal"><h3>のどの写真で診るAI検査</h3><p>AI搭載のインフルエンザ検査機器「nodoca3」を導入。のどの撮影で検査でき、鼻に綿棒を入れる負担を減らせます。</p></article><article class="feature reveal"><h3>基幹病院で25年以上</h3><p>徳島・高知の基幹病院で幅広い疾患を診てきた院長が、顔面神経麻痺・めまいまで対応します。</p></article><article class="feature reveal"><h3>発熱の方は車内から</h3><p>発熱・かぜ症状の方は院内に入らず、駐車場からお電話ください。感染対策を徹底しています。</p></article></div></div></section>
+<div class="features"><article class="feature reveal"><h3>WEB順番受付＋LINE通知</h3><p>当日の順番をWEBで取得。LINE登録で順番が近づくとお知らせが届くので、院内で待つ時間を減らせます。</p></article><article class="feature reveal"><h3>のどの写真で診るAI検査</h3><p>AI搭載のインフルエンザ検査機器「nodoca3」を導入。のどの撮影で検査でき、鼻に綿棒を入れる負担を減らせます。</p></article><article class="feature reveal"><h3>基幹病院で25年以上</h3><p>徳島・高知の基幹病院で幅広い疾患を診てきた院長が、顔面神経麻痺・めまいまで対応します。</p></article><article class="feature reveal"><h3>発熱の方は車内から</h3><p>発熱・かぜ症状の方は院内に入らず、駐車場からお電話ください。感染対策を徹底しています。</p></article></div>
+<h3 class="sub-h reveal">院内のご紹介</h3><div class="gallery"><figure class="gal reveal"><img src="https://iwasaki-jibika.com/wp-content/themes/iwasaki-jibika/assets/img/pages/about/s_img01.webp?1765526434" alt="待合室" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><figcaption>待合室</figcaption></figure><figure class="gal reveal"><img src="https://iwasaki-jibika.com/wp-content/themes/iwasaki-jibika/assets/img/pages/about/s_img03.webp?1765526433" alt="キッズコーナー" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><figcaption>キッズコーナー</figcaption></figure><figure class="gal reveal"><img src="https://iwasaki-jibika.com/wp-content/themes/iwasaki-jibika/assets/img/pages/about/e_img01.webp?1765526431" alt="電子スコープ" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><figcaption>電子スコープ</figcaption></figure><figure class="gal reveal"><img src="https://iwasaki-jibika.com/wp-content/themes/iwasaki-jibika/assets/img/pages/about/e_img02.webp?1765526431" alt="聴力検査" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><figcaption>聴力検査</figcaption></figure></div><p class="small photo-note">写真：現行の公式サイトに掲載されている写真を参照表示しています（提案用。実際の掲載には医院の許可が必要です）。</p></div></section>
 
 <section class="sec alt" id="hours"><div class="wrap">
 <div class="sec-h"><span class="en">Hours</span><h2>診療時間</h2></div>
@@ -291,7 +324,7 @@ footer .copy{grid-column:1/-1;opacity:.6;font-size:.8rem;border-top:1px solid rg
 <section class="sec alt" id="doctor"><div class="wrap">
 <div class="sec-h"><span class="en">Doctor</span><h2>医師紹介</h2></div>
 <article class="doctor reveal">
-<div class="doc-photo" aria-hidden="true"><span>岩</span><small>写真</small></div>
+<div class="doc-photo has"><img src="https://iwasaki-jibika.com/wp-content/themes/iwasaki-jibika/assets/img/pages/about/img01.webp?1763096113" alt="院長 岩﨑 英隆" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>岩</span><small>写真</small></div>
 <div class="doc-body"><p class="doc-role">院長</p><h3 class="doc-name">岩﨑 英隆</h3>
 <p class="doc-msg">高知県出身の岩﨑英隆と申します。徳島県・高知県のさまざまな市中病院、基幹病院で多種多様な疾患の診断・治療に関わってきました。これまでの経験を活かし、地域に密着した、安心して気軽に受診できるかかりつけ医を目指します。</p>
 <div class='doc-cols'>

@@ -183,6 +183,38 @@ table{border-collapse:collapse;width:100%;min-width:520px}
 .quals li{padding:.3rem 0 .3rem 1.2rem;position:relative;border-bottom:1px dashed #e3e3e3}
 .quals li::before{content:"";position:absolute;left:0;top:.85em;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
 @media (max-width:760px){.doctor{grid-template-columns:1fr}.doc-photo{max-width:200px}.doc-cols{grid-template-columns:1fr}}
+
+/* photos */
+.hero-photo{position:relative;margin:0;justify-self:center;width:100%;max-width:520px}
+.hp-frame{overflow:hidden;border-radius:calc(var(--r)*2);box-shadow:0 24px 60px -24px color-mix(in srgb,var(--dark) 55%,transparent);background:var(--soft)}
+.hp-frame img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.hp-frame.noimg{aspect-ratio:4/3}
+.hero-photo::before{content:"";position:absolute;inset:14px -14px -14px 14px;border-radius:calc(var(--r)*2);background:var(--accent);opacity:.35;z-index:-1}
+.hero-photo{isolation:isolate;overflow:visible}
+.hero-photo figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);color:var(--ink);font-size:.72rem;padding:.2rem .6rem;border-radius:99px}
+.hero-photo .art{position:absolute;width:120px!important;max-width:none!important;right:-28px;top:-40px;animation:float 7s ease-in-out infinite}
+.hero-photo img,.gal img,.doc-photo img{overflow:hidden}
+.hero-photo:has(img){}.hero-photo.noimg{aspect-ratio:4/3;background:var(--soft);border-radius:calc(var(--r)*2)}
+.hero-bg{position:absolute;inset:0}.hero-bg img{width:100%;height:100%;object-fit:cover}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--dark) 0%,color-mix(in srgb,var(--dark) 92%,transparent) 38%,color-mix(in srgb,var(--dark) 45%,transparent) 75%,color-mix(in srgb,var(--dark) 25%,transparent))}
+.hero-band:has(.hero-bg) .pattern{opacity:.1}
+@media (max-width:860px){.hero-bg::after{background:color-mix(in srgb,var(--dark) 82%,transparent)}}
+.sub-h{font-family:var(--head);font-size:1.3rem;margin:3.5rem 0 1.2rem;display:flex;align-items:center;gap:.8rem}
+.sub-h::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--primary) 25%,transparent)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.gal{margin:0;background:#fff;border-radius:calc(var(--r)*1.4);overflow:hidden;box-shadow:0 6px 20px -12px rgba(0,0,0,.25)}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s}
+.gal:hover img{transform:scale(1.04)}
+.gal figcaption{padding:.6rem .9rem;font-size:.88rem;font-weight:500;border-top:3px solid var(--accent)}
+.ph-box div,.gal.noimg::before{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:var(--primary);
+ background:repeating-linear-gradient(135deg,var(--soft) 0 14px,color-mix(in srgb,var(--accent) 14%,var(--soft)) 14px 28px)}
+.ph-box span{font-family:var(--head);font-size:1.05rem}.ph-box small{font-size:.75rem;opacity:.7}
+.gal.noimg::before{content:"写真を読み込めませんでした"}
+.photo-note{margin-top:.8rem;opacity:.7}
+.doc-photo.has{position:relative;overflow:hidden;padding:0}.doc-photo.has:not(.noimg) span,.doc-photo.has:not(.noimg) small{display:none}
+.doc-photo.has img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+@media (max-width:860px){.has-photo .hero-photo{order:-1;max-width:100%}.hero-photo .art{width:80px!important;right:-6px;top:-24px}.hero-photo::before{inset:10px -8px -10px 10px}}
+@media (max-width:560px){.gallery{grid-template-columns:1fr 1fr;gap:.6rem}.gal figcaption{font-size:.78rem;padding:.45rem .6rem}}
 /* equipment */
 .equip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
 .equip div{background:#fff;border-radius:calc(var(--r)*1.4);padding:1.3rem;border-top:3px solid var(--primary)}
@@ -238,13 +270,13 @@ footer .copy{grid-column:1/-1;opacity:.6;font-size:.8rem;border-top:1px solid rg
 </div></header>
 <main id="main">
 <div id="top"></div>
-<section class="hero hero-split"><div class="wrap"><div><p class="eyebrow">泌尿器科・耳鼻咽喉科</p><h1><span>泌尿器科と耳鼻咽喉科、</span><span>ふたりの専門医が診ます。</span></h1><p class="lead">院長（泌尿器科）と副院長（耳鼻咽喉科・女性医師）がそれぞれの専門分野を担当。完全個室の診察室で、プライバシーに配慮した診療を行います。</p><ul class="badges"><li>駐車場 28台</li><li>完全個室診察</li><li>女性医師（耳鼻咽喉科）</li><li>顔面神経麻痺の専門外来経験</li></ul><div class="hero-cta"><a class="btn btn-p" href="tel:0886027722"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話 088-602-7722</a><a class="btn btn-o" href="#access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>アクセス</a></div><div class="status reveal" id="status" aria-live="polite"><div class="st-h"><span class="st-date">本日</span><span>診療状況</span></div>
-<p class="st-main"><span class="dot"></span><span>診療時間をご確認ください</span></p><p class="st-sub"></p><div class="st-week"></div></div></div><svg viewBox="0 0 400 400" class="art" aria-hidden="true">
+<section class="hero hero-split has-photo"><div class="wrap"><div><p class="eyebrow">泌尿器科・耳鼻咽喉科</p><h1><span>泌尿器科と耳鼻咽喉科、</span><span>ふたりの専門医が診ます。</span></h1><p class="lead">院長（泌尿器科）と副院長（耳鼻咽喉科・女性医師）がそれぞれの専門分野を担当。完全個室の診察室で、プライバシーに配慮した診療を行います。</p><ul class="badges"><li>駐車場 28台</li><li>完全個室診察</li><li>女性医師（耳鼻咽喉科）</li><li>顔面神経麻痺の専門外来経験</li></ul><div class="hero-cta"><a class="btn btn-p" href="tel:0886027722"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話 088-602-7722</a><a class="btn btn-o" href="#access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="18" height="18"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>アクセス</a></div><div class="status reveal" id="status" aria-live="polite"><div class="st-h"><span class="st-date">本日</span><span>診療状況</span></div>
+<p class="st-main"><span class="dot"></span><span>診療時間をご確認ください</span></p><p class="st-sub"></p><div class="st-week"></div></div></div><figure class="hero-photo"><div class="hp-frame"><img src="https://takahashiclinic7722.com/images/footer/img-building.png" alt="高橋クリニック 外観" class="ph" referrerpolicy="no-referrer" decoding="async" onerror="this.parentNode.classList.add('noimg');this.remove()"></div><figcaption>高橋クリニック 外観</figcaption><svg viewBox="0 0 400 400" class="art" aria-hidden="true">
 <circle cx="160" cy="200" r="120" fill="var(--primary)" opacity=".92"/>
 <circle cx="250" cy="200" r="120" fill="var(--accent)" opacity=".85" style="mix-blend-mode:multiply"/>
 <text x="110" y="210" fill="#fff" font-size="22" font-family="var(--head)" text-anchor="middle">泌尿器科</text>
 <text x="300" y="210" fill="#fff" font-size="22" font-family="var(--head)" text-anchor="middle">耳鼻咽喉科</text>
-<circle cx="205" cy="200" r="5" fill="#fff"/></svg></div></section>
+<circle cx="205" cy="200" r="5" fill="#fff"/></svg></figure></div></section>
 
 <section class="sec" id="news"><div class="wrap news-wrap">
 <div class="sec-h"><span class="en">News</span><h2>お知らせ</h2></div>
@@ -278,7 +310,8 @@ footer .copy{grid-column:1/-1;opacity:.6;font-size:.8rem;border-top:1px solid rg
 
 <section class="sec" id="feature"><div class="wrap">
 <div class="sec-h"><span class="en">Features</span><h2>当院の特徴</h2></div>
-<div class="features"><article class="feature reveal"><h3>耳鼻咽喉科：女性専門医</h3><p>副院長は耳鼻咽喉科指導医・補聴器相談医・顔面神経麻痺相談医。徳島大学病院の専門外来でも診療しています。</p></article><article class="feature reveal"><h3>泌尿器科：専門医・指導医</h3><p>院長は泌尿器科指導医・透析専門医・がん治療認定医。頻尿・尿失禁、男性更年期の診療も行います。</p></article><article class="feature reveal"><h3>NBI搭載の細径内視鏡</h3><p>先端外径3.2mmの明るい内視鏡で負担を抑え、早期がんの発見にも役立つ狭帯域光観察に対応しています。</p></article><article class="feature reveal"><h3>こどもと大人の待合を分離</h3><p>明るく広いキッズスペース、多機能トイレ、おむつ交換台を備えています。</p></article></div></div></section>
+<div class="features"><article class="feature reveal"><h3>耳鼻咽喉科：女性専門医</h3><p>副院長は耳鼻咽喉科指導医・補聴器相談医・顔面神経麻痺相談医。徳島大学病院の専門外来でも診療しています。</p></article><article class="feature reveal"><h3>泌尿器科：専門医・指導医</h3><p>院長は泌尿器科指導医・透析専門医・がん治療認定医。頻尿・尿失禁、男性更年期の診療も行います。</p></article><article class="feature reveal"><h3>NBI搭載の細径内視鏡</h3><p>先端外径3.2mmの明るい内視鏡で負担を抑え、早期がんの発見にも役立つ狭帯域光観察に対応しています。</p></article><article class="feature reveal"><h3>こどもと大人の待合を分離</h3><p>明るく広いキッズスペース、多機能トイレ、おむつ交換台を備えています。</p></article></div>
+<h3 class="sub-h reveal">院内のご紹介</h3><div class="gallery"><figure class="gal reveal"><img src="https://takahashiclinic7722.com/images/toppage/img-open.png" alt="受付" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><figcaption>受付</figcaption></figure><figure class="gal ph-box reveal"><div><span>待合室の写真</span><small>ご提供いただき掲載</small></div><figcaption>待合室</figcaption></figure><figure class="gal ph-box reveal"><div><span>診察室の写真</span><small>ご提供いただき掲載</small></div><figcaption>診察室</figcaption></figure></div><p class="small photo-note">写真：現行の公式サイトに掲載されている写真を参照表示しています（提案用。実際の掲載には医院の許可が必要です）。</p></div></section>
 
 <section class="sec alt" id="hours"><div class="wrap">
 <div class="sec-h"><span class="en">Hours</span><h2>診療時間</h2></div>
@@ -294,14 +327,14 @@ footer .copy{grid-column:1/-1;opacity:.6;font-size:.8rem;border-top:1px solid rg
 <section class="sec alt" id="doctor"><div class="wrap">
 <div class="sec-h"><span class="en">Doctor</span><h2>医師紹介</h2></div>
 <article class="doctor reveal">
-<div class="doc-photo" aria-hidden="true"><span>髙</span><small>写真</small></div>
+<div class="doc-photo has"><img src="https://takahashiclinic7722.com/images/doctor/img-drfemail.png" alt="副院長｜耳鼻咽喉科 髙橋 美香" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>髙</span><small>写真</small></div>
 <div class="doc-body"><p class="doc-role">副院長｜耳鼻咽喉科</p><h3 class="doc-name">髙橋 美香<span class="en">Mika Takahashi</span></h3>
 <p class="doc-msg">耳鼻咽喉科には、一般にはあまり知られていない病気もたくさんあります。小さなお子さまの耳そうじから、顔面神経麻痺、補聴器のご相談まで、気になることはお気軽にご相談ください。</p>
 <div class='doc-cols'>
 <div><h4>経歴</h4><ul class='career'><li><span>2002年</span>高知医科大学（現 高知大学医学部）卒業／徳島大学耳鼻咽喉科 入局</li><li><span>2003年〜</span>徳島大学病院 耳鼻咽喉科 医員・助教を歴任</li><li><span>2018年</span>髙橋クリニック 副院長</li><li><span>2021年</span>医学博士（徳島大学）</li></ul></div>
 <div><h4>資格・所属</h4><ul class='quals'><li>耳鼻咽喉科専門医・指導医</li><li>補聴器相談医／補聴器適合判定医</li><li>顔面神経麻痺相談医</li><li>身体障害者福祉法第15条指定医</li><li>徳島大学 耳鼻咽喉科 非常勤講師</li></ul></div>
 </div></div></article><article class="doctor reveal">
-<div class="doc-photo" aria-hidden="true"><span>髙</span><small>写真</small></div>
+<div class="doc-photo has"><img src="https://takahashiclinic7722.com/images/doctor/img-drmail.png" alt="院長｜泌尿器科 髙橋 久弥" class="ph" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>髙</span><small>写真</small></div>
 <div class="doc-body"><p class="doc-role">院長｜泌尿器科</p><h3 class="doc-name">髙橋 久弥<span class="en">Hisaya Takahashi</span></h3>
 <p class="doc-msg">地域の皆様の健康のため、丁寧でわかりやすい説明を心がけています。尿のトラブルや男性更年期など、相談しにくいお悩みもお気軽にどうぞ。</p>
 <div class='doc-cols'>
